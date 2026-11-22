@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área de Atividades — Projeto NIC</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="pagina-crianca">
+
+    <!-- BARRA DE ACESSIBILIDADE RÁPIDA -->
+    <div class="barra-acessibilidade">
+        <div class="container container-acessibilidade">
+            <span class="acessibilidade-titulo">Acessibilidade:</span>
+            <div class="botoes-acessibilidade">
+                <button id="btn-diminuir-fonte" title="Diminuir texto">A-</button>
+                <button id="btn-aumentar-fonte" title="Aumentar texto">A+</button>
+                <button id="btn-modo-leitura" title="Modo Conforto">🌓 Modo Conforto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CABEÇALHO DA CRIANÇA (Avatar, Nome e Estrelas) -->
+    <header class="cabecalho-crianca">
+        <div class="container container-cabecalho-crianca">
+            <div class="info-crianca">
+                <span class="avatar-crianca" id="avatar-exibido">🦊</span>
+                <div>
+                    <strong class="nome-crianca" id="nome-exibido">Explorador(a)</strong>
+                    <span class="nivel-texto">Nível 1</span>
+                </div>
+            </div>
+            <div class="placar-crianca">
+                <span class="estrelas">⭐ <strong id="pontos-exibidos">0</strong> pts</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- BARRA DE ABAS (Atividades / Vídeos / Meu Perfil) -->
+    <nav class="barra-abas">
+        <div class="container container-abas">
+            <button class="btn-aba ativa" data-aba="aba-atividades">🎮 Atividades</button>
+            <button class="btn-aba" data-aba="aba-videos">🎬 Vídeos</button>
+            <button class="btn-aba" data-aba="aba-perfil">👤 Meu Perfil</button>
+        </div>
+    </nav>
+
+    <!-- ============================================================
+         ABA 1: ATIVIDADES (Níveis com cards e mini-jogo)
+         ============================================================ -->
+    <section class="conteudo-aba aba-visivel" id="aba-atividades">
+        <div class="container">
+            <h2 class="titulo-aba">Escolha uma atividade!</h2>
+            <p class="subtitulo-aba">Complete os desafios para ganhar estrelas ⭐</p>
+
+            <div class="grade-niveis">
+
+                <!-- NÍVEL 1 -->
+                <article class="card-nivel">
+                    <div class="nivel-topo">
+                        <span class="nivel-icone">😊</span>
+                        <span class="nivel-badge">Nível 1</span>
+                    </div>
+                    <h3>Reconhecendo Emoções</h3>
+                    <p>Olhe para a carinha e diga qual emoção ela representa!</p>
+                    <div class="nivel-recompensa">🏆 +10 pontos</div>
+                    <button class="btn btn-primario btn-jogar" onclick="iniciarAtividade('emocoes')">
+                        Jogar Agora
+                    </button>
+                </article>
+
+                <!-- NÍVEL 2 -->
+                <article class="card-nivel">
+                    <div class="nivel-topo">
+                        <span class="nivel-icone">🎨</span>
+                        <span class="nivel-badge">Nível 2</span>
+                    </div>
+                    <h3>Cores e Formas</h3>
+                    <p>Encontre a cor ou a forma correta entre as opções!</p>
+                    <div class="nivel-recompensa">🏆 +15 pontos</div>
+                    <button class="btn btn-primario btn-jogar" onclick="iniciarAtividade('cores')">
+                        Jogar Agora
+                    </button>
+                </article>
+
+                <!-- NÍVEL 3 (Bloqueado) -->
+                <article class="card-nivel nivel-bloqueado">
+                    <div class="nivel-topo">
+                        <span class="nivel-icone">🔒</span>
+                        <span class="nivel-badge">Nível 3</span>
+                    </div>
+                    <h3>Minha Rotina</h3>
+                    <p>Organize os passos da rotina diária na ordem correta.</p>
+                    <div class="nivel-recompensa">🏆 +20 pontos</div>
+                    <button class="btn btn-primario btn-jogar" disabled>
+                        Em breve...
+                    </button>
+                </article>
+
+            </div>
+
+            <!-- PAINEL DO MINI-JOGO (aparece quando clica em "Jogar Agora") -->
+            <div class="painel-jogo" id="painel-jogo" style="display: none;">
+                <div class="jogo-cabecalho">
+                    <h3 id="jogo-titulo">Atividade</h3>
+                    <button class="btn-fechar-jogo" onclick="fecharAtividade()">✕ Fechar</button>
+                </div>
+                <div class="jogo-conteudo">
+                    <p class="jogo-pergunta" id="jogo-pergunta">Pergunta aparece aqui</p>
+                    <div class="jogo-opcoes" id="jogo-opcoes">
+                        <!-- Opções geradas pelo JavaScript -->
+                    </div>
+                    <div class="jogo-feedback" id="jogo-feedback" style="display: none;"></div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================================
+         ABA 2: VÍDEOS (Cards educativos e calmantes)
+         ============================================================ -->
+    <section class="conteudo-aba" id="aba-videos" style="display: none;">
+        <div class="container">
+            <h2 class="titulo-aba">Vídeos para você!</h2>
+            <p class="subtitulo-aba">Assista, aprenda e relaxe 🎬</p>
+
+            <div class="grade-videos">
+
+                <article class="card-video">
+                    <div class="video-thumb">🎵</div>
+                    <div class="video-info">
+                        <h3>Música para Relaxar</h3>
+                        <p>Sons suaves que ajudam a se sentir calmo e tranquilo.</p>
+                    </div>
+                    <button class="btn btn-secundario btn-video" onclick="abrirVideo('relaxar')">
+                        ▶ Assistir
+                    </button>
+                </article>
+
+                <article class="card-video">
+                    <div class="video-thumb">🌈</div>
+                    <div class="video-info">
+                        <h3>Aprendendo as Cores</h3>
+                        <p>Vídeo divertido para conhecer as cores do arco-íris!</p>
+                    </div>
+                    <button class="btn btn-secundario btn-video" onclick="abrirVideo('cores')">
+                        ▶ Assistir
+                    </button>
+                </article>
+
+                <article class="card-video">
+                    <div class="video-thumb">🐾</div>
+                    <div class="video-info">
+                        <h3>Conhecendo os Animais</h3>
+                        <p>Descubra os sons e nomes dos animais de um jeito legal!</p>
+                    </div>
+                    <button class="btn btn-secundario btn-video" onclick="abrirVideo('animais')">
+                        ▶ Assistir
+                    </button>
+                </article>
+
+            </div>
+
+            <!-- Mensagem que aparece ao clicar em assistir (placeholder) -->
+            <div class="mensagem-video" id="mensagem-video" style="display: none;"></div>
+
+        </div>
+    </section>
+
+    <!-- ============================================================
+         ABA 3: MEU PERFIL (Editar dados da criança)
+         ============================================================ -->
+    <section class="conteudo-aba" id="aba-perfil" style="display: none;">
+        <div class="container">
+            <h2 class="titulo-aba">Meu Perfil</h2>
+            <p class="subtitulo-aba">Personalize como quiser! 🎨</p>
+
+            <form class="form-perfil-crianca" id="form-perfil-crianca">
+
+                <!-- Seletor de Avatar -->
+                <div class="grupo-campo">
+                    <label>Escolha seu avatar:</label>
+                    <div class="seletor-avatares" id="seletor-avatares">
+                        <label class="opcao-avatar">
+                            <input type="radio" name="avatar" value="🦊" checked>
+                            <span class="avatar-emoji">🦊</span>
+                        </label>
+                        <label class="opcao-avatar">
+                            <input type="radio" name="avatar" value="🐱">
+                            <span class="avatar-emoji">🐱</span>
+                        </label>
+                        <label class="opcao-avatar">
+                            <input type="radio" name="avatar" value="🐶">
+                            <span class="avatar-emoji">🐶</span>
+                        </label>
+                        <label class="opcao-avatar">
+                            <input type="radio" name="avatar" value="🦄">
+                            <span class="avatar-emoji">🦄</span>
+                        </label>
+                        <label class="opcao-avatar">
+                            <input type="radio" name="avatar" value="🐸">
+                            <span class="avatar-emoji">🐸</span>
+                        </label>
+                        <label class="opcao-avatar">
+                            <input type="radio" name="avatar" value="🐻">
+                            <span class="avatar-emoji">🐻</span>
+                        </label>
+                        <label class="opcao-avatar">
+                            <input type="radio" name="avatar" value="🦋">
+                            <span class="avatar-emoji">🦋</span>
+                        </label>
+                        <label class="opcao-avatar">
+                            <input type="radio" name="avatar" value="🌟">
+                            <span class="avatar-emoji">🌟</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Nome -->
+                <div class="grupo-campo">
+                    <label for="perfil-nome">Meu nome:</label>
+                    <input type="text" id="perfil-nome" class="campo-texto" placeholder="Como quer ser chamado(a)?">
+                </div>
+
+                <!-- Idade -->
+                <div class="grupo-campo">
+                    <label for="perfil-idade">Minha idade:</label>
+                    <input type="number" id="perfil-idade" class="campo-texto" placeholder="Quantos anos você tem?" min="1" max="18">
+                </div>
+
+                <!-- Interesses -->
+                <div class="grupo-campo">
+                    <label for="perfil-interesses">O que eu mais gosto: <span class="opcional">(opcional)</span></label>
+                    <textarea id="perfil-interesses" class="campo-texto campo-textarea" placeholder="Ex: dinossauros, música, desenhar..."></textarea>
+                </div>
+
+                <!-- Mensagem de feedback -->
+                <div id="mensagem-perfil" class="mensagem-alerta" style="display: none;"></div>
+
+                <button type="submit" class="btn btn-primario">Salvar meu perfil</button>
+
+            </form>
+        </div>
+    </section>
+
+    <!-- LINK PARA VOLTAR -->
+    <div class="container rodape-atividades">
+        <a href="selecao_perfil.html" class="link-voltar">← Voltar para seleção de perfil</a>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

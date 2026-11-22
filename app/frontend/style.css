@@ -956,3 +956,482 @@ body.modo-conforto .barra-inferior-mobile {
         box-shadow: 0 14px 28px rgba(0, 0, 0, 0.07);
     }
 }
+
+
+
+/* ==========================================================================
+   ÁREA DA CRIANÇA — ATIVIDADES, VÍDEOS E PERFIL
+   ========================================================================== */
+
+/* --- Cabeçalho da Criança (Avatar + Nome + Pontos) --- */
+.pagina-crianca {
+    padding-bottom: 0;
+}
+
+.cabecalho-crianca {
+    background-color: var(--cor-card);
+    border-bottom: 2px solid var(--cor-borda);
+    padding: 0.8rem 0;
+}
+
+.container-cabecalho-crianca {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.info-crianca {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+.avatar-crianca {
+    font-size: 2rem;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--cor-destaque);
+    border-radius: 50%;
+    border: 2px solid var(--cor-borda);
+}
+
+.nome-crianca {
+    font-size: 1.1rem;
+    color: var(--cor-primaria);
+    display: block;
+}
+
+.nivel-texto {
+    font-size: 0.8rem;
+    color: var(--cor-texto-suave);
+}
+
+.placar-crianca {
+    background-color: var(--cor-destaque);
+    padding: 0.4rem 0.9rem;
+    border-radius: 20px;
+    border: 1px solid var(--cor-borda);
+}
+
+.estrelas {
+    font-size: 0.95rem;
+    color: var(--cor-primaria);
+}
+
+/* --- Barra de Abas --- */
+.barra-abas {
+    background-color: var(--cor-card);
+    border-bottom: 2px solid var(--cor-borda);
+    overflow-x: auto;
+}
+
+.container-abas {
+    display: flex;
+    gap: 0;
+}
+
+.btn-aba {
+    flex: 1;
+    padding: 0.85rem 0.5rem;
+    border: none;
+    background: transparent;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--cor-texto-suave);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+}
+
+.btn-aba:hover {
+    color: var(--cor-primaria);
+}
+
+.btn-aba.ativa {
+    color: var(--cor-primaria);
+    border-bottom-color: var(--cor-primaria);
+}
+
+/* --- Conteúdo das Abas --- */
+.conteudo-aba {
+    padding: 1.5rem 0 2rem;
+}
+
+.titulo-aba {
+    font-size: 1.4rem;
+    color: var(--cor-primaria);
+    margin-bottom: 0.3rem;
+}
+
+.subtitulo-aba {
+    color: var(--cor-texto-suave);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+}
+
+/* --- Cards de Nível (Aba Atividades) --- */
+.grade-niveis {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.card-nivel {
+    background-color: var(--cor-card);
+    border: 2px solid var(--cor-borda);
+    border-radius: 12px;
+    padding: 1.5rem 1.2rem;
+}
+
+.nivel-topo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+}
+
+.nivel-icone {
+    font-size: 1.8rem;
+}
+
+.nivel-badge {
+    display: inline-block;
+    background-color: var(--cor-destaque);
+    color: var(--cor-secundaria);
+    font-size: 0.75rem;
+    font-weight: bold;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    border: 1px solid var(--cor-borda);
+}
+
+.card-nivel h3 {
+    font-size: 1.15rem;
+    color: var(--cor-primaria);
+    margin-bottom: 0.3rem;
+}
+
+.card-nivel p {
+    color: var(--cor-texto-suave);
+    font-size: 0.9rem;
+    margin-bottom: 0.6rem;
+}
+
+.nivel-recompensa {
+    font-size: 0.85rem;
+    color: var(--cor-secundaria);
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+}
+
+.btn-jogar {
+    width: 100%;
+}
+
+/* Nível bloqueado: visual esmaecido */
+.nivel-bloqueado {
+    opacity: 0.55;
+    border-style: dashed;
+}
+
+.nivel-bloqueado .btn-jogar {
+    background-color: #a0aec0;
+    cursor: not-allowed;
+}
+
+/* --- Painel do Mini-Jogo --- */
+.painel-jogo {
+    background-color: var(--cor-card);
+    border: 2px solid var(--cor-primaria);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.jogo-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.2rem;
+}
+
+.jogo-cabecalho h3 {
+    font-size: 1.2rem;
+    color: var(--cor-primaria);
+}
+
+.btn-fechar-jogo {
+    background: transparent;
+    border: 2px solid var(--cor-borda);
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--cor-texto-suave);
+    font-size: 0.9rem;
+}
+
+.btn-fechar-jogo:hover {
+    border-color: #e53e3e;
+    color: #e53e3e;
+}
+
+.jogo-pergunta {
+    font-size: 1.1rem;
+    text-align: center;
+    margin-bottom: 1.2rem;
+    padding: 1rem;
+    background-color: var(--cor-fundo);
+    border-radius: 10px;
+    border: 1px solid var(--cor-borda);
+}
+
+.jogo-opcoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+}
+
+.btn-opcao {
+    padding: 0.9rem;
+    border: 2px solid var(--cor-borda);
+    border-radius: 10px;
+    background-color: var(--cor-card);
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: border-color 0.2s, background-color 0.2s;
+    min-height: var(--altura-toque-minima);
+}
+
+.btn-opcao:hover {
+    border-color: var(--cor-primaria);
+    background-color: var(--cor-destaque);
+}
+
+.btn-opcao.correta {
+    border-color: #38a169;
+    background-color: #c6f6d5;
+    color: #22543d;
+}
+
+.btn-opcao.errada {
+    border-color: #e53e3e;
+    background-color: #fed7d7;
+    color: #9b2c2c;
+}
+
+.jogo-feedback {
+    text-align: center;
+    padding: 0.8rem;
+    border-radius: 8px;
+    margin-top: 1rem;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+/* --- Cards de Vídeo (Aba Vídeos) --- */
+.grade-videos {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.card-video {
+    background-color: var(--cor-card);
+    border: 2px solid var(--cor-borda);
+    border-radius: 12px;
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.video-thumb {
+    font-size: 2.5rem;
+    text-align: center;
+    padding: 1rem;
+    background-color: var(--cor-fundo);
+    border-radius: 10px;
+    border: 1px solid var(--cor-borda);
+}
+
+.video-info h3 {
+    font-size: 1.1rem;
+    color: var(--cor-primaria);
+    margin-bottom: 0.2rem;
+}
+
+.video-info p {
+    color: var(--cor-texto-suave);
+    font-size: 0.88rem;
+}
+
+.btn-video {
+    width: 100%;
+}
+
+.mensagem-video {
+    padding: 0.9rem 1rem;
+    border-radius: 8px;
+    margin-top: 1.2rem;
+    font-weight: 600;
+    text-align: center;
+    background-color: #ebf8ff;
+    color: #2b6cb0;
+    border: 1px solid #bee3f8;
+}
+
+/* --- Formulário de Perfil (Aba Meu Perfil) --- */
+.form-perfil-crianca {
+    background-color: var(--cor-card);
+    border: 2px solid var(--cor-borda);
+    border-radius: 12px;
+    padding: 1.5rem 1.2rem;
+    max-width: 550px;
+}
+
+.seletor-avatares {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+}
+
+.opcao-avatar {
+    cursor: pointer;
+}
+
+.opcao-avatar input[type="radio"] {
+    display: none;
+}
+
+.avatar-emoji {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    font-size: 1.8rem;
+    border: 2px solid var(--cor-borda);
+    border-radius: 50%;
+    background-color: var(--cor-fundo);
+    transition: border-color 0.2s, transform 0.15s;
+}
+
+.opcao-avatar input[type="radio"]:checked + .avatar-emoji {
+    border-color: var(--cor-primaria);
+    background-color: var(--cor-destaque);
+    transform: scale(1.1);
+    box-shadow: 0 2px 8px rgba(29, 111, 138, 0.2);
+}
+
+.campo-textarea {
+    min-height: 80px;
+    resize: vertical;
+    font-family: var(--fonte-principal);
+}
+
+/* --- Rodapé da Atividade --- */
+.rodape-atividades {
+    padding: 1.5rem 0;
+    text-align: center;
+}
+
+/* ==========================================================================
+   TABLET: Área da Criança
+   ========================================================================== */
+@media (min-width: 768px) and (max-width: 1024px) {
+    .grade-niveis {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+
+    .grade-videos {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+
+    .card-video {
+        flex-direction: column;
+    }
+
+    .form-perfil-crianca {
+        padding: 2rem;
+        margin: 0 auto;
+    }
+
+    .painel-jogo {
+        padding: 2rem;
+    }
+}
+
+/* ==========================================================================
+   DESKTOP: Área da Criança
+   ========================================================================== */
+@media (min-width: 1025px) {
+    .grade-niveis {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+    }
+
+    .card-nivel {
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card-nivel:not(.nivel-bloqueado):hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .grade-videos {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+    }
+
+    .card-video {
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card-video:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .form-perfil-crianca {
+        padding: 2.5rem;
+        margin: 0 auto;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .painel-jogo {
+        padding: 2.5rem;
+        max-width: 700px;
+        margin: 1.5rem auto 0;
+    }
+
+    .jogo-opcoes {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    .btn-opcao:hover {
+        transform: scale(1.03);
+    }
+
+    .container-abas {
+        max-width: 500px;
+        margin: 0 auto;
+    }
+}
