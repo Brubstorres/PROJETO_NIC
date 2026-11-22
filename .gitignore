@@ -1,3 +1,5 @@
-/.venv
-/main.py
-/.env
+.venv/
+.env
+__pycache__/
+*.pyc
+*.db

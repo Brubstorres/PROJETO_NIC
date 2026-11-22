@@ -9,5 +9,4 @@ class CriancaModels(Base):
     genero = Column(String)
     data_nascimento = Column(Date)
 
-    responsavel_id = Column(Integer, ForeignKey("responsavels.id"))
-    
+    responsavel_id = Column(Integer, ForeignKey("usuarios.id"))
