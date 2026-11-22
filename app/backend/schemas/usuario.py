@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 from typing import Optional
 
+# Schema para cadastro completo do usuário
 class UsuarioSchema(BaseModel):
     id: Optional[int] = None
     nome: str
@@ -16,3 +17,8 @@ class UsuarioSchema(BaseModel):
 
     class Config:
         from_attributes = True
+
+# Schema simples para autenticação/login
+class LoginSchema(BaseModel):
+    email: str
+    senha: str

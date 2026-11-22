@@ -14,5 +14,4 @@ class EducacionalModels(Base):
 
     crianca_id = Column(Integer, ForeignKey("criancas.id"))
 
-# Alias para compatibilidade
-educacionalModels = EducacionalModels
+

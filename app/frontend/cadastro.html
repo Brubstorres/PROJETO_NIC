@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro — Projeto NIC</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="pagina-autenticacao">
+
+    <!-- BARRA DE ACESSIBILIDADE RÁPIDA -->
+    <div class="barra-acessibilidade">
+        <div class="container container-acessibilidade">
+            <span class="acessibilidade-titulo">Acessibilidade:</span>
+            <div class="botoes-acessibilidade">
+                <button id="btn-diminuir-fonte" title="Diminuir texto">A-</button>
+                <button id="btn-aumentar-fonte" title="Aumentar texto">A+</button>
+                <button id="btn-modo-leitura" title="Modo Conforto">🌓 Modo Conforto</button>
+            </div>
+        </div>
+    </div>
+
+    <main class="container-autenticacao">
+        <div class="painel-autenticacao">
+            
+            <!-- PAINEL LATERAL INFORMATIVO (Aparece no Computador) -->
+            <aside class="painel-info-lateral">
+                <div class="badge-acesso">Cadastro de Responsável</div>
+                <h2>Juntos pelo desenvolvimento e inclusão.</h2>
+                <p>Crie sua conta para cadastrar o perfil da criança, organizar tarefas e acompanhar cada vitória no aprendizado.</p>
+                
+                <div class="lista-vantagens">
+                    <div class="item-vantagem">
+                        <span class="vantagem-icone">📋</span>
+                        <div>
+                            <strong>Mapeamento sensorial</strong>
+                            <p>Registre preferências e sensibilidades específicas.</p>
+                        </div>
+                    </div>
+                    <div class="item-vantagem">
+                        <span class="vantagem-icone">🛡️</span>
+                        <div>
+                            <strong>Ambiente calmo e seguro</strong>
+                            <p>Sem anúncios, distrações ou estímulos excessivos.</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- FORMULÁRIO -->
+            <section class="card-formulario">
+                <a href="index.html" class="link-voltar">← Voltar para o início</a>
+                
+                <div class="topo-formulario">
+                    <span class="icone-form">📝</span>
+                    <h2>Criar uma Conta</h2>
+                    <p>Preencha os dados abaixo para começar.</p>
+                </div>
+
+                <!-- MENSAGEM DE FEEDBACK -->
+                <div id="mensagem-alerta" class="mensagem-alerta" style="display: none;"></div>
+
+                <!-- FORMULÁRIO -->
+                <form id="form-cadastro">
+                    <div class="grupo-campo">
+                        <label for="nome">Nome Completo</label>
+                        <input type="text" id="nome" class="campo-texto" placeholder="Seu nome completo" required autocomplete="name">
+                    </div>
+
+                    <div class="grupo-campo">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email" class="campo-texto" placeholder="seu-email@exemplo.com" required autocomplete="email">
+                    </div>
+
+                    <div class="grupo-campo">
+                        <label for="senha">Senha</label>
+                        <input type="password" id="senha" class="campo-texto" placeholder="Mínimo 4 caracteres" required minlength="4" autocomplete="new-password">
+                    </div>
+
+                    <div class="grupo-campo">
+                        <label for="telefone">Telefone / WhatsApp <span class="opcional">(Opcional)</span></label>
+                        <input type="tel" id="telefone" class="campo-texto" placeholder="(11) 99999-9999" autocomplete="tel">
+                    </div>
+
+                    <button type="submit" id="btn-enviar" class="btn btn-primario btn-bloco">Concluir Cadastro</button>
+                </form>
+
+                <div class="rodape-formulario">
+                    <p>Já possui uma conta? <a href="login.html">Faça login</a></p>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

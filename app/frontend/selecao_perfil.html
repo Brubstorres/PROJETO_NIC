@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quem está acessando? — Projeto NIC</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="pagina-selecao-perfil">
+
+    <!-- BARRA DE ACESSIBILIDADE RÁPIDA -->
+    <div class="barra-acessibilidade">
+        <div class="container container-acessibilidade">
+            <span class="acessibilidade-titulo">Acessibilidade:</span>
+            <div class="botoes-acessibilidade">
+                <button id="btn-diminuir-fonte" title="Diminuir texto">A-</button>
+                <button id="btn-aumentar-fonte" title="Aumentar texto">A+</button>
+                <button id="btn-modo-leitura" title="Modo Conforto">🌓 Modo Conforto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="container-selecao">
+        <div class="topo-selecao">
+            <span class="tag-destaque">Acesso personalizado</span>
+            <h2>Quem está acessando hoje?</h2>
+            <p>Selecione abaixo para entrar no ambiente ideal para você.</p>
+        </div>
+
+        <!-- GRADE DE ESCOLHA DE PERFIL -->
+        <div class="grade-perfis">
+            
+            <!-- OPÇÃO 1: ÁREA DA CRIANÇA -->
+            <article class="card-perfil card-perfil-crianca">
+                <div class="ilustracao-perfil">
+                    <span class="icone-perfil">🎨</span>
+                </div>
+                <div class="conteudo-perfil">
+                    <span class="badge-perfil badge-crianca">Para a Criança</span>
+                    <h3>Área de Atividades</h3>
+                    <p>Desafios visuais divididos por níveis, jogos de aprendizado e recompensas para comemorar cada conquista!</p>
+                </div>
+                <a href="atividades.html" class="btn btn-primario btn-perfil">Entrar para Brincar e Aprender</a>
+            </article>
+
+            <!-- OPÇÃO 2: ÁREA DO RESPONSÁVEL / EDUCADOR -->
+            <article class="card-perfil card-perfil-responsavel">
+                <div class="ilustracao-perfil">
+                    <span class="icone-perfil">📋</span>
+                </div>
+                <div class="conteudo-perfil">
+                    <span class="badge-perfil badge-responsavel">Para Pais e Educadores</span>
+                    <h3>Área do Responsável</h3>
+                    <p>Mapeamento de preferências e sensibilidades sensoriais, acompanhamento do progresso e suporte pedagógico.</p>
+                </div>
+                <a href="painel_responsavel.html" class="btn btn-secundario btn-perfil">Acessar Painel de Gestão</a>
+            </article>
+
+        </div>
+
+        <div class="rodape-selecao">
+            <a href="login.html" class="link-sair">← Trocar de conta ou Sair</a>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

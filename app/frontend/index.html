@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projeto NIC — Inclusão e Desenvolvimento</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- BARRA DE ACESSIBILIDADE RÁPIDA -->
+    <div class="barra-acessibilidade">
+        <div class="container container-acessibilidade">
+            <span class="acessibilidade-titulo">Acessibilidade:</span>
+            <div class="botoes-acessibilidade">
+                <button id="btn-diminuir-fonte" title="Diminuir tamanho do texto">A-</button>
+                <button id="btn-aumentar-fonte" title="Aumentar tamanho do texto">A+</button>
+                <button id="btn-modo-leitura" title="Modo Conforto">🌓 Modo Conforto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CABEÇALHO / NAVEGAÇÃO SUPERIOR -->
+    <header class="cabecalho">
+        <div class="container container-cabecalho">
+            <div class="logo">
+                <span class="logo-icone">🧩</span>
+                <div>
+                    <h1>Projeto NIC</h1>
+                    <p class="slogan">Inclusão, Acolhimento e Autonomia</p>
+                </div>
+            </div>
+            <!-- Menu do topo (oculto no celular para evitar poluição, ativo no Tablet e Desktop) -->
+            <nav class="navegacao-topo">
+                <a href="#sobre">Sobre</a>
+                <a href="#recursos">Recursos</a>
+                <a href="#contato">Apoio</a>
+                <a href="login.html" class="btn btn-pequeno btn-primario">Entrar</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main>
+        <!-- SEÇÃO HERO (BOAS-VINDAS) -->
+        <section class="boas-vindas">
+            <div class="container container-boas-vindas">
+                <div class="texto-boas-vindas">
+                    <span class="tag-destaque">Espaço dedicado ao espectro autista</span>
+                    <h2>Um espaço pensado para acolher, incluir e desenvolver.</h2>
+                    <p>
+                        O Projeto NIC conecta pessoas com TEA, familiares e educadores. 
+                        Nosso objetivo é tornar o cotidiano mais previsível, respeitando o ritmo, 
+                        as sensibilidades e celebrando cada conquista individual.
+                    </p>
+                    <div class="acoes-principais">
+                        <a href="cadastro.html" class="btn btn-primario">Começar Agora</a>
+                        <a href="login.html" class="btn btn-secundario">Já tenho conta</a>
+                    </div>
+                </div>
+
+                <div class="ilustracao-boas-vindas">
+                    <div class="cartao-visual">
+                        <span class="icone-destaque">🌟</span>
+                        <h3>Respeito à singularidade</h3>
+                        <p>Cada pessoa aprende, sente e se comunica de forma única.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: RECURSOS DA PLATAFORMA -->
+        <section id="recursos" class="secao-recursos">
+            <div class="container">
+                <div class="cabecalho-secao">
+                    <h2>Como o NIC apoia o dia a dia</h2>
+                    <p>Funcionalidades pensadas para dar previsibilidade, autonomia e clareza.</p>
+                </div>
+
+                <div class="grade-cards">
+                    <article class="card">
+                        <div class="card-icone">📋</div>
+                        <h3>Perfil Personalizado</h3>
+                        <p>Mapeamento de interesses, formas preferidas de comunicação e sensibilidades sensoriais a sons, luzes e toques.</p>
+                    </article>
+
+                    <article class="card">
+                        <div class="card-icone">🎨</div>
+                        <h3>Atividades e Níveis</h3>
+                        <p>Organização de passos visuais do dia a dia com desafios graduais e adequados ao ritmo de cada criança.</p>
+                    </article>
+
+                    <article class="card">
+                        <div class="card-icone">🏆</div>
+                        <h3>Recompensas e Progresso</h3>
+                        <p>Acompanhamento motivacional de evolução com reforço positivo a cada etapa concluída com sucesso.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: SOBRE O PROJETO -->
+        <section id="sobre" class="secao-sobre">
+            <div class="container container-sobre">
+                <h2>Por que criamos o Projeto NIC?</h2>
+                <p>
+                    Sabemos que o excesso de estímulos, a falta de rotina clara e a dificuldade de adaptação dos materiais 
+                    podem gerar sobrecarga no cotidiano. O NIC nasceu com o propósito acadêmico e humano de unir tecnologia simples 
+                    e acessibilidade para transformar rotinas em momentos mais leves e acolhedores.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer class="rodape" id="contato">
+        <div class="container container-rodape">
+            <p><strong>Projeto NIC</strong> — Núcleo de Inclusão e Convivência</p>
+            <p>Desenvolvido para trabalho de conclusão de curso (TCC) com foco em acessibilidade web.</p>
+        </div>
+    </footer>
+
+    <!-- BARRA DE NAVEGAÇÃO INFERIOR (EXCLUSIVA PARA CELULARES - ESTILO APLICATIVO) -->
+    <nav class="barra-inferior-mobile">
+        <a href="index.html" class="nav-item ativo">
+            <span class="nav-icone">🏠</span>
+            <span class="nav-rotulo">Início</span>
+        </a>
+        <a href="#recursos" class="nav-item">
+            <span class="nav-icone">🧩</span>
+            <span class="nav-rotulo">Recursos</span>
+        </a>
+        <a href="#sobre" class="nav-item">
+            <span class="nav-icone">ℹ️</span>
+            <span class="nav-rotulo">Sobre</span>
+        </a>
+        <a href="login.html" class="nav-item nav-item-destaque">
+            <span class="nav-icone">👤</span>
+            <span class="nav-rotulo">Entrar</span>
+        </a>
+    </nav>
+
+    <script src="script.js"></script>
+</body>
+</html>

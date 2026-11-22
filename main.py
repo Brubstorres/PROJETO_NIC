@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from app.backend.database import engine, Base
 
 # Models
@@ -19,10 +20,19 @@ from app.backend.routes.progresso import progresso
 from app.backend.routes.recompensa import recompensa
 from app.backend.routes.usuario import usuario
 
-# Cria as tabelas do banco de dados
+# Cria as tabelas do banco de dados automaticamente
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
+
+# Permite que o frontend converse com a API
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Registro das rotas
 app.include_router(atividade, prefix="/atividade", tags=["atividade"])
