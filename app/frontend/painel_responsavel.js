@@ -670,7 +670,7 @@ document.getElementById("form-atividade")?.addEventListener("submit", async (e) 
         await apiRequest("/atividade/", { method: "POST", body: JSON.stringify(payload) });
         exibirMensagem("Atividade cadastrada com sucesso!", "sucesso");
         document.getElementById("form-atividade").reset();
-        document.getElementById("ativ-imagem").value = "images/Alegria.png";
+        document.getElementById("ativ-imagem").value = "../images/Alegria.png";
         await carregarTodosOsDados();
     } catch (erro) {
         exibirMensagem(erro.message, "erro");

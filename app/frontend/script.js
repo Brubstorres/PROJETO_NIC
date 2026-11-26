@@ -175,25 +175,25 @@ if (botoesAbas.length > 0) {
 // Banco de perguntas organizado por tipo de atividade
 const bancoPerguntasEmocoes = [
     {
-        imagem: "images/Alegria.png",
+        imagem: "../images/Alegria.png",
         pergunta: "Qual emoção esta carinha representa?",
         opcoes: ["Alegria", "Tristeza", "Raiva", "Medo"],
         correta: 0
     },
     {
-        imagem: "images/Tristeza.png",
+        imagem: "../images/Tristeza.png",
         pergunta: "Qual emoção esta carinha representa?",
         opcoes: ["Surpresa", "Alegria", "Tristeza", "Raiva"],
         correta: 2
     },
     {
-        imagem: "images/Raiva.png",
+        imagem: "../images/Raiva.png",
         pergunta: "Qual emoção esta carinha representa?",
         opcoes: ["Medo", "Raiva", "Tristeza", "Alegria"],
         correta: 1
     },
     {
-        imagem: "images/Medo.png",
+        imagem: "../images/Medo.png",
         pergunta: "Qual emoção esta carinha representa?",
         opcoes: ["Alegria", "Tristeza", "Raiva", "Medo"],
         correta: 3
@@ -202,25 +202,25 @@ const bancoPerguntasEmocoes = [
 
 const bancoPerguntasCores = [
     {
-        imagem: "images/Vermelho.png",
+        imagem: "../images/Vermelho.png",
         pergunta: "Qual é a cor deste círculo?",
         opcoes: ["Azul", "Verde", "Vermelho", "Amarelo"],
         correta: 2
     },
     {
-        imagem: "images/Amarelo.png",
+        imagem: "../images/Amarelo.png",
         pergunta: "Qual é a cor deste círculo?",
         opcoes: ["Amarelo", "Roxo", "Verde", "Laranja"],
         correta: 0
     },
     {
-        imagem: "images/Losango.png",
+        imagem: "../images/Losango.png",
         pergunta: "Qual é a forma geométrica?",
         opcoes: ["Círculo", "Triângulo", "Quadrado", "Losango"],
         correta: 3
     },
     {
-        imagem: "images/Verde.png",
+        imagem: "../images/Verde.png",
         pergunta: "Qual é a cor deste círculo?",
         opcoes: ["Azul", "Vermelho", "Verde", "Rosa"],
         correta: 2
