@@ -1,0 +1,626 @@
+/* ==========================================================================
+   PROJETO NIC — PAINEL DO RESPONSÁVEL (painel_responsavel.html)
+   Paleta sóbria e acolhedora (azul-marinho e grafite) com toques alegres
+   (esmeralda, âmbar, azul-céu e coral suave).
+   ========================================================================== */
+
+.pagina-responsavel {
+    --resp-navy: #1d3557;
+    --resp-navy-medio: #2b4c7e;
+    --resp-slate: #334155;
+    --resp-fundo: #f3f6fa;
+    --resp-borda: #d6e0ec;
+    --resp-azul: #2563eb;
+    --resp-azul-claro: #e0edff;
+    --resp-verde: #0d9488;
+    --resp-verde-claro: #dcfce7;
+    --resp-ambar: #d97706;
+    --resp-ambar-claro: #fef3c7;
+    --resp-coral: #db2777;
+    --resp-coral-claro: #fce7f3;
+
+    background-color: var(--resp-fundo);
+    background-image:
+        radial-gradient(ellipse at 6% 12%, rgba(37, 99, 235, 0.06), transparent 24rem),
+        radial-gradient(ellipse at 94% 25%, rgba(13, 148, 136, 0.06), transparent 24rem),
+        radial-gradient(ellipse at 80% 92%, rgba(245, 158, 11, 0.06), transparent 24rem);
+    padding-bottom: 2.5rem;
+}
+
+body.pagina-responsavel.modo-conforto {
+    --resp-navy: #334e5e;
+    --resp-navy-medio: #456275;
+    --resp-fundo: #f2eee7;
+    --resp-borda: #d9d0c2;
+    background-image: none;
+    background-color: var(--cor-fundo);
+}
+
+/* --------------------------------------------------------------------------
+   CABEÇALHO DO RESPONSÁVEL
+   -------------------------------------------------------------------------- */
+.cabecalho-responsavel {
+    position: relative;
+    background: linear-gradient(120deg, #162a45 0%, #1d3557 55%, #244673 100%);
+    color: #ffffff;
+    padding: 1rem 0 1.15rem;
+}
+
+.cabecalho-responsavel::after {
+    content: "";
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #3b82f6 0 25%, #10b981 25% 50%, #f59e0b 50% 75%, #ec4899 75% 100%);
+}
+
+body.modo-conforto .cabecalho-responsavel {
+    background: #334e5e;
+}
+
+body.modo-conforto .cabecalho-responsavel::after {
+    background: #9fb2ae;
+}
+
+.container-cabecalho-resp {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.marca-responsavel {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.marca-responsavel .logo-imagem {
+    height: 48px;
+    max-width: 96px;
+    background: rgba(255, 255, 255, 0.94);
+    padding: 4px 8px;
+    border-radius: 12px;
+}
+
+.titulo-painel {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #ffffff;
+}
+
+.saudacao-resp {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+}
+
+.acoes-cabecalho-resp {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.btn-topo-resp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.15s;
+}
+
+.btn-topo-resp:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.btn-topo-resp svg {
+    width: 16px;
+    height: 16px;
+}
+
+.btn-topo-destaque {
+    background: #f59e0b;
+    color: #1e293b;
+    border-color: #fbbf24;
+}
+
+.btn-topo-destaque:hover {
+    background: #fbbf24;
+}
+
+.btn-topo-sair {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: rgba(252, 165, 165, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+   AVISO DE CONEXÃO E ALERTA GLOBAL
+   -------------------------------------------------------------------------- */
+.painel-principal {
+    padding-top: 1.5rem;
+}
+
+.banner-status-api {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1.1rem;
+    margin-bottom: 1.25rem;
+    border-radius: 12px;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+    font-size: 0.9rem;
+}
+
+.banner-status-conteudo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.banner-status-conteudo svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   RESUMO KPI (4 CARDS DE VISÃO GERAL)
+   -------------------------------------------------------------------------- */
+.grade-resumo {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.9rem;
+    margin-bottom: 1.5rem;
+}
+
+.card-kpi {
+    background: var(--cor-card);
+    border: 1px solid var(--resp-borda);
+    border-radius: 14px;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    box-shadow: 0 3px 10px rgba(29, 53, 87, 0.05);
+}
+
+.kpi-azul { border-left: 4px solid var(--resp-azul); }
+.kpi-verde { border-left: 4px solid #10b981; }
+.kpi-ambar { border-left: 4px solid #f59e0b; }
+.kpi-coral { border-left: 4px solid var(--resp-coral); }
+
+.kpi-icone {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.kpi-icone svg {
+    width: 22px;
+    height: 22px;
+}
+
+.kpi-azul .kpi-icone { background: var(--resp-azul-claro); color: var(--resp-azul); }
+.kpi-verde .kpi-icone { background: var(--resp-verde-claro); color: #059669; }
+.kpi-ambar .kpi-icone { background: var(--resp-ambar-claro); color: var(--resp-ambar); }
+.kpi-coral .kpi-icone { background: var(--resp-coral-claro); color: var(--resp-coral); }
+
+.kpi-valor {
+    display: block;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--resp-navy);
+    line-height: 1.1;
+}
+
+.kpi-rotulo {
+    font-size: 0.8rem;
+    color: var(--cor-texto-suave);
+    font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   ABAS DE NAVEGAÇÃO DO PAINEL
+   -------------------------------------------------------------------------- */
+.barra-abas-resp {
+    background: var(--cor-card);
+    border: 1px solid var(--resp-borda);
+    border-radius: 14px;
+    padding: 0.35rem;
+    margin-bottom: 1.5rem;
+    overflow-x: auto;
+    box-shadow: 0 2px 8px rgba(29, 53, 87, 0.04);
+}
+
+.lista-abas-resp {
+    display: flex;
+    gap: 0.35rem;
+}
+
+.barra-abas-resp .btn-aba {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.7rem 0.9rem;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--resp-slate);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.barra-abas-resp .btn-aba svg {
+    width: 17px;
+    height: 17px;
+}
+
+.barra-abas-resp .btn-aba:hover {
+    background: #eff4fb;
+    color: var(--resp-navy);
+}
+
+.barra-abas-resp .btn-aba.ativa {
+    background: var(--resp-navy);
+    color: #ffffff;
+}
+
+body.modo-conforto .barra-abas-resp .btn-aba.ativa {
+    background: #456275;
+    color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   BLOCOS / CARDS DO PAINEL
+   -------------------------------------------------------------------------- */
+.conteudo-aba {
+    padding: 0;
+}
+
+.grade-painel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+}
+
+.card-painel {
+    background: var(--cor-card);
+    border: 1px solid var(--resp-borda);
+    border-radius: 16px;
+    padding: 1.4rem;
+    box-shadow: 0 4px 14px rgba(29, 53, 87, 0.05);
+}
+
+.card-painel-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--resp-borda);
+}
+
+.card-painel-titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.icone-secao-resp {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--resp-azul-claro);
+    color: var(--resp-navy);
+}
+
+.icone-secao-resp.tom-verde {
+    background: var(--resp-verde-claro);
+    color: #059669;
+}
+
+.icone-secao-resp.tom-ambar {
+    background: var(--resp-ambar-claro);
+    color: var(--resp-ambar);
+}
+
+.icone-secao-resp.tom-coral {
+    background: var(--resp-coral-claro);
+    color: var(--resp-coral);
+}
+
+.icone-secao-resp svg {
+    width: 19px;
+    height: 19px;
+}
+
+.card-painel-titulo h2 {
+    font-size: 1.12rem;
+    color: var(--resp-navy);
+    line-height: 1.25;
+}
+
+.card-painel-titulo p {
+    font-size: 0.82rem;
+    color: var(--cor-texto-suave);
+}
+
+/* --------------------------------------------------------------------------
+   FORMULÁRIOS DO RESPONSÁVEL
+   -------------------------------------------------------------------------- */
+.linha-campos {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+}
+
+.grupo-checks {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+    margin-bottom: 1.1rem;
+}
+
+.check-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    border: 1.5px solid var(--resp-borda);
+    border-radius: 10px;
+    background: #f8fafc;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--resp-slate);
+    cursor: pointer;
+}
+
+.check-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--resp-navy);
+}
+
+.acoes-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 0.5rem;
+}
+
+.btn-resp-primario {
+    background: linear-gradient(120deg, #1d3557, #2b5998);
+    color: #ffffff !important;
+    box-shadow: 0 3px 0 #14263f, 0 5px 12px rgba(29, 53, 87, 0.18);
+}
+
+.btn-resp-primario:hover {
+    background: linear-gradient(120deg, #162a45, #22487d);
+}
+
+.btn-resp-secundario {
+    background: #eef4fb;
+    color: var(--resp-navy) !important;
+    border: 1.5px solid #bfd0e6;
+}
+
+.btn-resp-secundario:hover {
+    background: #e1ebf8;
+}
+
+.btn-resp-sucesso {
+    background: linear-gradient(120deg, #059669, #0d9488);
+    color: #ffffff !important;
+    box-shadow: 0 3px 0 #047857;
+}
+
+body.modo-conforto .btn-resp-primario,
+body.modo-conforto .btn-resp-sucesso {
+    background: #456275;
+    box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   LISTAS DE REGISTROS (CARDS INTERNOS)
+   -------------------------------------------------------------------------- */
+.lista-registros {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.item-registro {
+    border: 1px solid var(--resp-borda);
+    border-radius: 12px;
+    padding: 0.95rem 1rem;
+    background: #fbfdff;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.item-registro-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.item-registro h3 {
+    font-size: 1rem;
+    color: var(--resp-navy);
+}
+
+.item-registro p {
+    font-size: 0.86rem;
+    color: var(--cor-texto-suave);
+}
+
+.badges-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.badge-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 20px;
+    background: var(--resp-azul-claro);
+    color: #1e40af;
+}
+
+.badge-verde {
+    background: var(--resp-verde-claro);
+    color: #065f46;
+}
+
+.badge-ambar {
+    background: var(--resp-ambar-claro);
+    color: #92400e;
+}
+
+.badge-coral {
+    background: var(--resp-coral-claro);
+    color: #9d174d;
+}
+
+.acoes-item {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.btn-acao-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.35rem 0.65rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1px solid var(--resp-borda);
+    background: #ffffff;
+    color: var(--resp-slate);
+    cursor: pointer;
+}
+
+.btn-acao-mini:hover {
+    border-color: var(--resp-navy);
+    color: var(--resp-navy);
+}
+
+.btn-acao-mini.excluir:hover {
+    border-color: #dc2626;
+    color: #dc2626;
+    background: #fef2f2;
+}
+
+.btn-acao-mini svg {
+    width: 14px;
+    height: 14px;
+}
+
+.estado-vazio {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    border: 1.5px dashed var(--resp-borda);
+    border-radius: 12px;
+    color: var(--cor-texto-suave);
+    font-size: 0.9rem;
+    background: #fafcff;
+}
+
+/* Modo conforto para cards */
+body.modo-conforto .card-kpi,
+body.modo-conforto .card-painel,
+body.modo-conforto .barra-abas-resp,
+body.modo-conforto .item-registro,
+body.modo-conforto .check-item,
+body.modo-conforto .estado-vazio {
+    background: var(--cor-card);
+    border-color: var(--cor-borda);
+    box-shadow: none;
+}
+
+body.modo-conforto .kpi-icone,
+body.modo-conforto .icone-secao-resp {
+    filter: saturate(0.55);
+}
+
+/* --------------------------------------------------------------------------
+   TABLET (768px até 1024px)
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+    .container-cabecalho-resp {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .linha-campos {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .linha-campos.tres-colunas {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .grupo-checks {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+    .grade-resumo {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   DESKTOP (acima de 1025px)
+   -------------------------------------------------------------------------- */
+@media (min-width: 1025px) {
+    .grade-resumo {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.15rem;
+    }
+
+    .grade-painel.duas-colunas {
+        display: grid;
+        grid-template-columns: 0.95fr 1.05fr;
+        align-items: start;
+        gap: 1.5rem;
+    }
+}
+

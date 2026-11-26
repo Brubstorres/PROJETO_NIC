@@ -1,0 +1,200 @@
+/* ==========================================================================
+   PROJETO NIC — SELEÇÃO DE PERFIL (selecao_perfil.html)
+   Estilos específicos da tela de escolha entre Criança e Responsável.
+   ========================================================================== */
+
+.pagina-selecao-perfil {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.container-selecao {
+    width: 92%;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 2rem 0 3.5rem;
+    text-align: center;
+    flex: 1;
+}
+
+.topo-selecao {
+    margin-bottom: 2rem;
+}
+
+.topo-selecao h2 {
+    font-size: 1.65rem;
+    color: var(--cor-primaria);
+    margin: 0.6rem 0 0.4rem;
+}
+
+.topo-selecao p {
+    color: var(--cor-texto-suave);
+    font-size: 0.95rem;
+}
+
+.grade-perfis {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    text-align: left;
+}
+
+.card-perfil {
+    background-color: var(--cor-card);
+    border: 2px solid var(--cor-borda);
+    border-radius: 20px;
+    padding: 1.8rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    box-shadow: 0 6px 18px rgba(57, 89, 130, 0.08);
+}
+
+.card-perfil-crianca {
+    background: linear-gradient(145deg, #ffffff, #eaf5ff);
+    border-color: #8fc9fa;
+}
+
+.card-perfil-responsavel {
+    background: linear-gradient(145deg, #ffffff, #eafaf2);
+    border-color: #91ddbd;
+}
+
+.ilustracao-perfil {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+}
+
+.card-perfil-crianca .ilustracao-perfil {
+    background: #dff1ff;
+    color: #2789ee;
+}
+
+.card-perfil-responsavel .ilustracao-perfil {
+    background: #dff8ee;
+    color: #16866f;
+}
+
+.icone-perfil {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icone-perfil svg {
+    width: 30px;
+    height: 30px;
+    stroke-width: 2.2;
+}
+
+.badge-perfil {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: bold;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    margin-bottom: 0.5rem;
+    border: 1px solid transparent;
+}
+
+.badge-crianca {
+    color: #185eae;
+    background: #dceeff;
+    border-color: #9dccf5;
+}
+
+.badge-responsavel {
+    color: #08785f;
+    background: #ddf8eb;
+    border-color: #a8e4c8;
+}
+
+.conteudo-perfil h3 {
+    font-size: 1.35rem;
+    color: var(--cor-primaria);
+    margin-bottom: 0.4rem;
+}
+
+.conteudo-perfil p {
+    color: var(--cor-texto-suave);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.btn-perfil {
+    margin-top: auto;
+    width: 100%;
+}
+
+.rodape-selecao {
+    margin-top: 2.2rem;
+    text-align: center;
+}
+
+.link-sair {
+    color: var(--cor-texto-suave);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.link-sair:hover {
+    color: var(--cor-primaria);
+    text-decoration: underline;
+}
+
+/* Modo conforto */
+body.modo-conforto .card-perfil,
+body.modo-conforto .card-perfil-crianca,
+body.modo-conforto .card-perfil-responsavel {
+    background: var(--cor-card);
+    border-color: var(--cor-borda);
+    box-shadow: none;
+}
+
+body.modo-conforto .badge-crianca,
+body.modo-conforto .badge-responsavel {
+    color: #4e665f;
+    background: #e8eee8;
+    border-color: #cbd8cc;
+}
+
+/* Tablet e Desktop */
+@media (min-width: 768px) {
+    .container-selecao {
+        padding: 3rem 0 4rem;
+    }
+
+    .topo-selecao h2 {
+        font-size: 2.1rem;
+    }
+
+    .grade-perfis {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+    }
+
+    .card-perfil {
+        padding: 2.2rem;
+    }
+}
+
+@media (min-width: 1025px) {
+    .card-perfil {
+        padding: 2.6rem;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card-perfil:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.07);
+    }
+}
+

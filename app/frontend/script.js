@@ -71,9 +71,14 @@ if (formLogin) {
                 throw new Error(dados.detail || "E-mail ou senha incorretos.");
             }
 
+            // Salva dados básicos do usuário autenticado para o painel do responsável
+            if (dados && dados.usuario) {
+                localStorage.setItem("usuarioLogado", JSON.stringify(dados.usuario));
+            }
+
             // Exibe mensagem em verde na tela e redireciona para a escolha de perfil
             exibirMensagem("Login realizado com sucesso! Entrando...", "sucesso");
-            
+
             setTimeout(() => {
                 window.location.href = "selecao_perfil.html";
             }, 1800);
@@ -170,22 +175,26 @@ if (botoesAbas.length > 0) {
 // Banco de perguntas organizado por tipo de atividade
 const bancoPerguntasEmocoes = [
     {
-        pergunta: "😄 Qual emoção esta carinha representa?",
+        imagem: "images/Alegria.png",
+        pergunta: "Qual emoção esta carinha representa?",
         opcoes: ["Alegria", "Tristeza", "Raiva", "Medo"],
         correta: 0
     },
     {
-        pergunta: "😢 Qual emoção esta carinha representa?",
+        imagem: "images/Tristeza.png",
+        pergunta: "Qual emoção esta carinha representa?",
         opcoes: ["Surpresa", "Alegria", "Tristeza", "Raiva"],
         correta: 2
     },
     {
-        pergunta: "😠 Qual emoção esta carinha representa?",
+        imagem: "images/Raiva.png",
+        pergunta: "Qual emoção esta carinha representa?",
         opcoes: ["Medo", "Raiva", "Tristeza", "Alegria"],
         correta: 1
     },
     {
-        pergunta: "😨 Qual emoção esta carinha representa?",
+        imagem: "images/Medo.png",
+        pergunta: "Qual emoção esta carinha representa?",
         opcoes: ["Alegria", "Tristeza", "Raiva", "Medo"],
         correta: 3
     }
@@ -193,22 +202,26 @@ const bancoPerguntasEmocoes = [
 
 const bancoPerguntasCores = [
     {
-        pergunta: "🔴 Qual é a cor deste círculo?",
+        imagem: "images/Vermelho.png",
+        pergunta: "Qual é a cor deste círculo?",
         opcoes: ["Azul", "Verde", "Vermelho", "Amarelo"],
         correta: 2
     },
     {
-        pergunta: "🟡 Qual é a cor deste círculo?",
+        imagem: "images/Amarelo.png",
+        pergunta: "Qual é a cor deste círculo?",
         opcoes: ["Amarelo", "Roxo", "Verde", "Laranja"],
         correta: 0
     },
     {
-        pergunta: "🔷 Qual é a forma geométrica?",
+        imagem: "images/Losango.png",
+        pergunta: "Qual é a forma geométrica?",
         opcoes: ["Círculo", "Triângulo", "Quadrado", "Losango"],
         correta: 3
     },
     {
-        pergunta: "🟢 Qual é a cor deste círculo?",
+        imagem: "images/Verde.png",
+        pergunta: "Qual é a cor deste círculo?",
         opcoes: ["Azul", "Vermelho", "Verde", "Rosa"],
         correta: 2
     }
@@ -220,6 +233,7 @@ let pontuacaoAtual = 0;
 function iniciarAtividade(tipo) {
     const painel = document.getElementById("painel-jogo");
     const titulo = document.getElementById("jogo-titulo");
+    const imagemEl = document.getElementById("imagem-jogo");
     const perguntaEl = document.getElementById("jogo-pergunta");
     const opcoesEl = document.getElementById("jogo-opcoes");
     const feedbackEl = document.getElementById("jogo-feedback");
@@ -228,10 +242,10 @@ function iniciarAtividade(tipo) {
     let banco;
     if (tipo === "emocoes") {
         banco = bancoPerguntasEmocoes;
-        titulo.textContent = "😊 Reconhecendo Emoções";
+        titulo.textContent = "Reconhecendo Emoções";
     } else if (tipo === "cores") {
         banco = bancoPerguntasCores;
-        titulo.textContent = "🎨 Cores e Formas";
+        titulo.textContent = "Cores e Formas";
     } else {
         return;
     }
@@ -239,6 +253,20 @@ function iniciarAtividade(tipo) {
     // Sorteia uma pergunta aleatória do banco
     const indice = Math.floor(Math.random() * banco.length);
     const questao = banco[indice];
+
+    // Exibe a imagem da pergunta acima do enunciado
+    if (imagemEl) {
+        imagemEl.innerHTML = "";
+        if (questao.imagem) {
+            const img = document.createElement("img");
+            img.src = questao.imagem;
+            img.alt = "Imagem ilustrativa da atividade";
+            imagemEl.appendChild(img);
+            imagemEl.style.display = "flex";
+        } else {
+            imagemEl.style.display = "none";
+        }
+    }
 
     // Preenche a pergunta
     perguntaEl.textContent = questao.pergunta;
@@ -285,7 +313,7 @@ function verificarResposta(botaoClicado, escolha, correta, tipo) {
             pontosExibidos.textContent = pontuacaoAtual;
         }
 
-        feedbackEl.textContent = "🎉 Parabéns! Você acertou! +" + pontos + " pontos";
+        feedbackEl.textContent = "Parabéns! Você acertou! +" + pontos + " pontos";
         feedbackEl.className = "jogo-feedback msg-sucesso";
     } else {
         // ERROU
@@ -320,7 +348,7 @@ function abrirVideo(nome) {
         animais: "Conhecendo os Animais"
     };
 
-    msgEl.textContent = "🎬 O vídeo \"" + (nomes[nome] || nome) + "\" será adicionado em breve! Fique ligado(a)!";
+    msgEl.textContent = "O vídeo \"" + (nomes[nome] || nome) + "\" será adicionado em breve! Fique ligado(a)!";
     msgEl.style.display = "block";
     msgEl.scrollIntoView({ behavior: "smooth", block: "center" });
 }
@@ -381,7 +409,7 @@ if (formPerfil) {
         // Mostra mensagem verde de sucesso
         const msgEl = document.getElementById("mensagem-perfil");
         if (msgEl) {
-            msgEl.textContent = "Perfil salvo com sucesso! 🎉";
+            msgEl.textContent = "Perfil salvo com sucesso!";
             msgEl.className = "mensagem-alerta msg-sucesso";
             msgEl.style.display = "block";
             msgEl.scrollIntoView({ behavior: "smooth", block: "center" });

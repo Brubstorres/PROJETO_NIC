@@ -1,44 +1,58 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login — Projeto NIC</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/login.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
+
 <body class="pagina-autenticacao">
 
     <!-- BARRA DE ACESSIBILIDADE RÁPIDA -->
     <div class="barra-acessibilidade">
         <div class="container container-acessibilidade">
-            <span class="acessibilidade-titulo">Acessibilidade:</span>
+            <span class="acessibilidade-titulo">
+                <i data-lucide="accessibility" aria-hidden="true"></i>
+                Acessibilidade:
+            </span>
             <div class="botoes-acessibilidade">
                 <button id="btn-diminuir-fonte" title="Diminuir texto">A-</button>
                 <button id="btn-aumentar-fonte" title="Aumentar texto">A+</button>
-                <button id="btn-modo-leitura" title="Modo Conforto">🌓 Modo Conforto</button>
+                <button id="btn-modo-leitura" title="Modo Conforto">
+                    <i data-lucide="sun-moon" aria-hidden="true"></i>
+                    Modo Conforto
+                </button>
             </div>
         </div>
     </div>
 
     <main class="container-autenticacao">
         <div class="painel-autenticacao">
-            
+
             <!-- PAINEL LATERAL INFORMATIVO (Aparece no Computador para aproveitar a tela ampla) -->
             <aside class="painel-info-lateral">
                 <div class="badge-acesso">Plataforma NIC</div>
                 <h2>Acolhimento, respeito e desenvolvimento.</h2>
                 <p>Acesse o ambiente seguro e personalizado para acompanhar as rotinas e conquistas do dia a dia.</p>
-                
+
                 <div class="lista-vantagens">
                     <div class="item-vantagem">
-                        <span class="vantagem-icone">🧩</span>
+                        <span class="vantagem-icone">
+                            <i data-lucide="palette" aria-hidden="true"></i>
+                        </span>
                         <div>
                             <strong>Atividades adaptadas</strong>
                             <p>Organizadas por níveis e respeitando o ritmo próprio.</p>
                         </div>
                     </div>
                     <div class="item-vantagem">
-                        <span class="vantagem-icone">🌟</span>
+                        <span class="vantagem-icone">
+                            <i data-lucide="trophy" aria-hidden="true"></i>
+                        </span>
                         <div>
                             <strong>Reforço Positivo</strong>
                             <p>Recompensas e celebração de cada etapa concluída.</p>
@@ -50,9 +64,11 @@
             <!-- FORMULÁRIO (No celular vira tela cheia de app; no tablet/PC fica integrado) -->
             <section class="card-formulario">
                 <a href="index.html" class="link-voltar">← Voltar para o início</a>
-                
+
                 <div class="topo-formulario">
-                    <span class="icone-form">🔐</span>
+                    <span class="icone-form">
+                        <i data-lucide="log-in" aria-hidden="true"></i>
+                    </span>
                     <h2>Entrar na Plataforma</h2>
                     <p>Digite seu e-mail e senha para acessar.</p>
                 </div>
@@ -64,12 +80,14 @@
                 <form id="form-login">
                     <div class="grupo-campo">
                         <label for="email">E-mail</label>
-                        <input type="email" id="email" class="campo-texto" placeholder="seu-email@exemplo.com" required autocomplete="email">
+                        <input type="email" id="email" class="campo-texto" placeholder="seu-email@exemplo.com" required
+                            autocomplete="email">
                     </div>
 
                     <div class="grupo-campo">
                         <label for="senha">Senha</label>
-                        <input type="password" id="senha" class="campo-texto" placeholder="Sua senha secreta" required autocomplete="current-password">
+                        <input type="password" id="senha" class="campo-texto" placeholder="Sua senha secreta" required
+                            autocomplete="current-password">
                     </div>
 
                     <button type="submit" id="btn-enviar" class="btn btn-primario btn-bloco">Entrar</button>
@@ -83,6 +101,10 @@
         </div>
     </main>
 
+    <script>
+        lucide.createIcons();
+    </script>
     <script src="script.js"></script>
 </body>
+
 </html>

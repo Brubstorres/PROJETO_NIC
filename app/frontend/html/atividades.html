@@ -1,21 +1,31 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Área de Atividades — Projeto NIC</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/atividades.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
+
 <body class="pagina-crianca">
 
     <!-- BARRA DE ACESSIBILIDADE RÁPIDA -->
     <div class="barra-acessibilidade">
         <div class="container container-acessibilidade">
-            <span class="acessibilidade-titulo">Acessibilidade:</span>
+            <span class="acessibilidade-titulo">
+                <i data-lucide="accessibility" aria-hidden="true"></i>
+                Acessibilidade:
+            </span>
             <div class="botoes-acessibilidade">
                 <button id="btn-diminuir-fonte" title="Diminuir texto">A-</button>
                 <button id="btn-aumentar-fonte" title="Aumentar texto">A+</button>
-                <button id="btn-modo-leitura" title="Modo Conforto">🌓 Modo Conforto</button>
+                <button id="btn-modo-leitura" title="Modo Conforto">
+                    <i data-lucide="sun-moon" aria-hidden="true"></i>
+                    Modo Conforto
+                </button>
             </div>
         </div>
     </div>
@@ -31,7 +41,10 @@
                 </div>
             </div>
             <div class="placar-crianca">
-                <span class="estrelas">⭐ <strong id="pontos-exibidos">0</strong> pts</span>
+                <span class="estrelas">
+                    <i data-lucide="sparkles" aria-hidden="true"></i>
+                    <strong id="pontos-exibidos">0</strong> pts
+                </span>
             </div>
         </div>
     </header>
@@ -39,9 +52,18 @@
     <!-- BARRA DE ABAS (Atividades / Vídeos / Meu Perfil) -->
     <nav class="barra-abas">
         <div class="container container-abas">
-            <button class="btn-aba ativa" data-aba="aba-atividades">🎮 Atividades</button>
-            <button class="btn-aba" data-aba="aba-videos">🎬 Vídeos</button>
-            <button class="btn-aba" data-aba="aba-perfil">👤 Meu Perfil</button>
+            <button class="btn-aba ativa" data-aba="aba-atividades">
+                <i data-lucide="layout-grid" aria-hidden="true"></i>
+                Atividades
+            </button>
+            <button class="btn-aba" data-aba="aba-videos">
+                <i data-lucide="sparkles" aria-hidden="true"></i>
+                Vídeos
+            </button>
+            <button class="btn-aba" data-aba="aba-perfil">
+                <i data-lucide="user-round" aria-hidden="true"></i>
+                Meu Perfil
+            </button>
         </div>
     </nav>
 
@@ -51,19 +73,27 @@
     <section class="conteudo-aba aba-visivel" id="aba-atividades">
         <div class="container">
             <h2 class="titulo-aba">Escolha uma atividade!</h2>
-            <p class="subtitulo-aba">Complete os desafios para ganhar estrelas ⭐</p>
+            <p class="subtitulo-aba">
+                Complete os desafios para ganhar pontos
+                <i data-lucide="sparkles" aria-hidden="true"></i>
+            </p>
 
             <div class="grade-niveis">
 
                 <!-- NÍVEL 1 -->
                 <article class="card-nivel">
                     <div class="nivel-topo">
-                        <span class="nivel-icone">😊</span>
+                        <span class="nivel-icone">
+                            <i data-lucide="heart" aria-hidden="true"></i>
+                        </span>
                         <span class="nivel-badge">Nível 1</span>
                     </div>
                     <h3>Reconhecendo Emoções</h3>
                     <p>Olhe para a carinha e diga qual emoção ela representa!</p>
-                    <div class="nivel-recompensa">🏆 +10 pontos</div>
+                    <div class="nivel-recompensa">
+                        <i data-lucide="trophy" aria-hidden="true"></i>
+                        +10 pontos
+                    </div>
                     <button class="btn btn-primario btn-jogar" onclick="iniciarAtividade('emocoes')">
                         Jogar Agora
                     </button>
@@ -72,12 +102,17 @@
                 <!-- NÍVEL 2 -->
                 <article class="card-nivel">
                     <div class="nivel-topo">
-                        <span class="nivel-icone">🎨</span>
+                        <span class="nivel-icone">
+                            <i data-lucide="palette" aria-hidden="true"></i>
+                        </span>
                         <span class="nivel-badge">Nível 2</span>
                     </div>
                     <h3>Cores e Formas</h3>
                     <p>Encontre a cor ou a forma correta entre as opções!</p>
-                    <div class="nivel-recompensa">🏆 +15 pontos</div>
+                    <div class="nivel-recompensa">
+                        <i data-lucide="trophy" aria-hidden="true"></i>
+                        +15 pontos
+                    </div>
                     <button class="btn btn-primario btn-jogar" onclick="iniciarAtividade('cores')">
                         Jogar Agora
                     </button>
@@ -86,12 +121,17 @@
                 <!-- NÍVEL 3 (Bloqueado) -->
                 <article class="card-nivel nivel-bloqueado">
                     <div class="nivel-topo">
-                        <span class="nivel-icone">🔒</span>
+                        <span class="nivel-icone">
+                            <i data-lucide="clipboard-list" aria-hidden="true"></i>
+                        </span>
                         <span class="nivel-badge">Nível 3</span>
                     </div>
                     <h3>Minha Rotina</h3>
                     <p>Organize os passos da rotina diária na ordem correta.</p>
-                    <div class="nivel-recompensa">🏆 +20 pontos</div>
+                    <div class="nivel-recompensa">
+                        <i data-lucide="trophy" aria-hidden="true"></i>
+                        +20 pontos
+                    </div>
                     <button class="btn btn-primario btn-jogar" disabled>
                         Em breve...
                     </button>
@@ -106,6 +146,7 @@
                     <button class="btn-fechar-jogo" onclick="fecharAtividade()">✕ Fechar</button>
                 </div>
                 <div class="jogo-conteudo">
+                    <div id="imagem-jogo" class="imagem-jogo"></div>
                     <p class="jogo-pergunta" id="jogo-pergunta">Pergunta aparece aqui</p>
                     <div class="jogo-opcoes" id="jogo-opcoes">
                         <!-- Opções geradas pelo JavaScript -->
@@ -123,40 +164,52 @@
     <section class="conteudo-aba" id="aba-videos" style="display: none;">
         <div class="container">
             <h2 class="titulo-aba">Vídeos para você!</h2>
-            <p class="subtitulo-aba">Assista, aprenda e relaxe 🎬</p>
+            <p class="subtitulo-aba">
+                Assista, aprenda e relaxe
+                <i data-lucide="sparkles" aria-hidden="true"></i>
+            </p>
 
             <div class="grade-videos">
 
                 <article class="card-video">
-                    <div class="video-thumb">🎵</div>
+                    <div class="video-thumb">
+                        <i data-lucide="heart-handshake" aria-hidden="true"></i>
+                    </div>
                     <div class="video-info">
                         <h3>Música para Relaxar</h3>
                         <p>Sons suaves que ajudam a se sentir calmo e tranquilo.</p>
                     </div>
                     <button class="btn btn-secundario btn-video" onclick="abrirVideo('relaxar')">
-                        ▶ Assistir
+                        <i data-lucide="rocket" aria-hidden="true"></i>
+                        Assistir
                     </button>
                 </article>
 
                 <article class="card-video">
-                    <div class="video-thumb">🌈</div>
+                    <div class="video-thumb">
+                        <i data-lucide="palette" aria-hidden="true"></i>
+                    </div>
                     <div class="video-info">
                         <h3>Aprendendo as Cores</h3>
                         <p>Vídeo divertido para conhecer as cores do arco-íris!</p>
                     </div>
                     <button class="btn btn-secundario btn-video" onclick="abrirVideo('cores')">
-                        ▶ Assistir
+                        <i data-lucide="rocket" aria-hidden="true"></i>
+                        Assistir
                     </button>
                 </article>
 
                 <article class="card-video">
-                    <div class="video-thumb">🐾</div>
+                    <div class="video-thumb">
+                        <i data-lucide="heart" aria-hidden="true"></i>
+                    </div>
                     <div class="video-info">
                         <h3>Conhecendo os Animais</h3>
                         <p>Descubra os sons e nomes dos animais de um jeito legal!</p>
                     </div>
                     <button class="btn btn-secundario btn-video" onclick="abrirVideo('animais')">
-                        ▶ Assistir
+                        <i data-lucide="rocket" aria-hidden="true"></i>
+                        Assistir
                     </button>
                 </article>
 
@@ -174,7 +227,10 @@
     <section class="conteudo-aba" id="aba-perfil" style="display: none;">
         <div class="container">
             <h2 class="titulo-aba">Meu Perfil</h2>
-            <p class="subtitulo-aba">Personalize como quiser! 🎨</p>
+            <p class="subtitulo-aba">
+                Personalize como quiser!
+                <i data-lucide="palette" aria-hidden="true"></i>
+            </p>
 
             <form class="form-perfil-crianca" id="form-perfil-crianca">
 
@@ -226,13 +282,15 @@
                 <!-- Idade -->
                 <div class="grupo-campo">
                     <label for="perfil-idade">Minha idade:</label>
-                    <input type="number" id="perfil-idade" class="campo-texto" placeholder="Quantos anos você tem?" min="1" max="18">
+                    <input type="number" id="perfil-idade" class="campo-texto" placeholder="Quantos anos você tem?"
+                        min="1" max="18">
                 </div>
 
                 <!-- Interesses -->
                 <div class="grupo-campo">
                     <label for="perfil-interesses">O que eu mais gosto: <span class="opcional">(opcional)</span></label>
-                    <textarea id="perfil-interesses" class="campo-texto campo-textarea" placeholder="Ex: dinossauros, música, desenhar..."></textarea>
+                    <textarea id="perfil-interesses" class="campo-texto campo-textarea"
+                        placeholder="Ex: dinossauros, música, desenhar..."></textarea>
                 </div>
 
                 <!-- Mensagem de feedback -->
@@ -249,7 +307,10 @@
         <a href="selecao_perfil.html" class="link-voltar">← Voltar para seleção de perfil</a>
     </div>
 
+    <script>
+        lucide.createIcons();
+    </script>
     <script src="script.js"></script>
 </body>
-</html>
 
+</html>

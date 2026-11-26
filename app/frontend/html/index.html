@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projeto NIC — Inclusão e Desenvolvimento</title>
+
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/index.css">
+
+    <!-- Biblioteca de ícones -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <!-- BARRA DE ACESSIBILIDADE -->
+    <div class="barra-acessibilidade">
+        <div class="container container-acessibilidade">
+
+            <span class="acessibilidade-titulo">
+                <i data-lucide="accessibility" aria-hidden="true"></i>
+                Acessibilidade:
+            </span>
+
+            <div class="botoes-acessibilidade">
+                <button id="btn-diminuir-fonte" title="Diminuir tamanho do texto">
+                    A-
+                </button>
+
+                <button id="btn-aumentar-fonte" title="Aumentar tamanho do texto">
+                    A+
+                </button>
+
+                <button id="btn-modo-leitura" title="Ativar ou desativar modo conforto">
+                    <i data-lucide="sun-moon" aria-hidden="true"></i>
+                    Modo Conforto
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- CABEÇALHO -->
+    <header class="cabecalho">
+        <div class="container container-cabecalho">
+            <div class="logo">
+                <img src="images/nic-logo.png" alt="Logo do Projeto NIC" class="logo-imagem">
+                <div>
+                    <h1>Projeto NIC</h1>
+                    <p class="slogan">Inclusão, Acolhimento e Autonomia</p>
+                </div>
+            </div>
+
+            <nav class="navegacao-topo">
+                <a href="#sobre">Sobre</a>
+                <a href="#recursos">Recursos</a>
+                <a href="#contato">Apoio</a>
+
+                <a href="login.html" class="btn btn-pequeno btn-primario">
+                    <i data-lucide="log-in" aria-hidden="true"></i>
+                    Entrar
+                </a>
+            </nav>
+        </div>
+    </header>
+
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main>
+
+        <!-- SEÇÃO DE BOAS-VINDAS -->
+        <section class="boas-vindas">
+
+            <div class="container container-boas-vindas">
+
+                <div class="texto-boas-vindas">
+
+                    <span class="tag-destaque">
+                        <i data-lucide="heart-handshake" aria-hidden="true"></i>
+                        Espaço dedicado à neurodiversidade
+                    </span>
+
+                    <h2>
+                        Um espaço pensado para acolher,
+                        incluir e desenvolver.
+                    </h2>
+
+                    <p>
+                        O Projeto NIC conecta pessoas com TEA,
+                        familiares e educadores.
+
+                        Nosso objetivo é tornar o cotidiano
+                        mais previsível, respeitando o ritmo,
+                        as sensibilidades e celebrando cada
+                        conquista individual.
+                    </p>
+
+                    <div class="acoes-principais">
+
+                        <a href="cadastro.html" class="btn btn-primario">
+                            <i data-lucide="rocket" aria-hidden="true"></i>
+                            Começar Agora
+                        </a>
+
+                        <a href="login.html" class="btn btn-secundario">
+                            <i data-lucide="user-round" aria-hidden="true"></i>
+                            Já tenho conta
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DESTAQUE VISUAL -->
+                <div class="ilustracao-boas-vindas">
+
+                    <div class="cartao-visual">
+
+                        <span class="icone-destaque">
+                            <i data-lucide="sparkles" aria-hidden="true"></i>
+                        </span>
+
+                        <h3>Respeito à singularidade</h3>
+
+                        <p>
+                            Cada pessoa aprende, sente e se
+                            comunica de forma única.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RECURSOS DA PLATAFORMA -->
+        <section id="recursos" class="secao-recursos">
+
+            <div class="container">
+
+                <div class="cabecalho-secao">
+
+                    <h2>Como o NIC apoia o dia a dia</h2>
+
+                    <p>
+                        Funcionalidades pensadas para dar
+                        previsibilidade, autonomia e clareza.
+                    </p>
+
+                </div>
+
+
+                <div class="grade-cards">
+
+                    <!-- PERFIL PERSONALIZADO -->
+                    <article class="card card-perfil">
+
+                        <div class="card-icone icone-azul">
+                            <i data-lucide="clipboard-list" aria-hidden="true"></i>
+                        </div>
+
+                        <h3>Perfil Personalizado</h3>
+
+                        <p>
+                            Mapeamento de interesses, formas
+                            preferidas de comunicação e
+                            sensibilidades sensoriais a sons,
+                            luzes e toques.
+                        </p>
+
+                    </article>
+
+
+                    <!-- ATIVIDADES -->
+                    <article class="card card-atividades">
+
+                        <div class="card-icone icone-rosa">
+                            <i data-lucide="palette" aria-hidden="true"></i>
+                        </div>
+
+                        <h3>Atividades e Níveis</h3>
+
+                        <p>
+                            Organização de passos visuais do
+                            dia a dia com desafios graduais e
+                            adequados ao ritmo de cada criança.
+                        </p>
+
+                    </article>
+
+
+                    <!-- RECOMPENSAS -->
+                    <article class="card card-recompensas">
+
+                        <div class="card-icone icone-amarelo">
+                            <i data-lucide="trophy" aria-hidden="true"></i>
+                        </div>
+
+                        <h3>Recompensas e Progresso</h3>
+
+                        <p>
+                            Acompanhamento motivacional de
+                            evolução com reforço positivo a
+                            cada etapa concluída com sucesso.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SOBRE O PROJETO -->
+        <section id="sobre" class="secao-sobre">
+
+            <div class="container container-sobre">
+
+                <span class="icone-sobre">
+                    <i data-lucide="heart" aria-hidden="true"></i>
+                </span>
+
+                <h2>Por que criamos o Projeto NIC?</h2>
+
+                <p>
+                    Sabemos que o excesso de estímulos, a falta
+                    de rotina clara e a dificuldade de adaptação
+                    dos materiais podem gerar sobrecarga no
+                    cotidiano.
+
+                    O NIC nasceu com o propósito acadêmico e
+                    humano de unir tecnologia simples e
+                    acessibilidade para transformar rotinas em
+                    momentos mais leves e acolhedores.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- RODAPÉ -->
+    <footer class="rodape" id="contato">
+
+        <div class="container container-rodape">
+
+            <p>
+                <strong>Projeto NIC</strong>
+                — Núcleo de Inclusão e Convivência
+            </p>
+
+            <p>
+                Desenvolvido para trabalho de conclusão de
+                curso (TCC) com foco em acessibilidade web.
+            </p>
+
+        </div>
+
+    </footer>
+
+
+    <!-- NAVEGAÇÃO INFERIOR MOBILE -->
+    <nav class="barra-inferior-mobile" aria-label="Navegação principal">
+
+        <a href="index.html" class="nav-item ativo">
+
+            <span class="nav-icone">
+                <i data-lucide="house" aria-hidden="true"></i>
+            </span>
+
+            <span class="nav-rotulo">Início</span>
+
+        </a>
+
+
+        <a href="#recursos" class="nav-item">
+
+            <span class="nav-icone">
+                <i data-lucide="layout-grid" aria-hidden="true"></i>
+            </span>
+
+            <span class="nav-rotulo">Recursos</span>
+
+        </a>
+
+
+        <a href="#sobre" class="nav-item">
+
+            <span class="nav-icone">
+                <i data-lucide="info" aria-hidden="true"></i>
+            </span>
+
+            <span class="nav-rotulo">Sobre</span>
+
+        </a>
+
+
+        <a href="login.html" class="nav-item nav-item-destaque">
+
+            <span class="nav-icone">
+                <i data-lucide="user-round" aria-hidden="true"></i>
+            </span>
+
+            <span class="nav-rotulo">Entrar</span>
+
+        </a>
+
+    </nav>
+
+
+    <!-- CARREGAMENTO DOS ÍCONES -->
+    <script>
+        lucide.createIcons();
+    </script>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

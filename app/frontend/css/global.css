@@ -1,0 +1,517 @@
+/* ==========================================================================
+   PROJETO NIC — ESTILOS GLOBAIS COMPARTILHADOS
+   Variáveis de tema, modo conforto, barra de acessibilidade, botões,
+   campos de formulário, cabeçalho e rodapé.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   VARIÁVEIS DE CORES E DESIGN SYSTEM
+   -------------------------------------------------------------------------- */
+:root {
+    --cor-fundo: #fff9f2;
+    --cor-card: #ffffff;
+    --cor-texto: #292b45;
+    --cor-texto-suave: #555b78;
+
+    --cor-primaria: #2878ed;
+    --cor-primaria-hover: #175ac2;
+    --cor-secundaria: #13a989;
+    --cor-secundaria-hover: #087e67;
+
+    --cor-destaque: #fff0a6;
+    --cor-borda: #d8e4f5;
+
+    --cor-azul: #2789ee;
+    --cor-azul-claro: #e2f2ff;
+    --cor-rosa: #f05b9b;
+    --cor-rosa-claro: #ffe2ef;
+    --cor-amarelo: #ffc629;
+    --cor-amarelo-claro: #fff4c7;
+    --cor-verde: #27b982;
+    --cor-verde-claro: #ddf8eb;
+    --cor-laranja: #ff9138;
+    --cor-laranja-claro: #ffead8;
+    --cor-roxo: #9270e8;
+    --cor-roxo-claro: #eee8ff;
+    --cor-turquesa: #20b9c5;
+    --cor-turquesa-claro: #ddf8fa;
+
+    --altura-toque-minima: 48px;
+    --fonte-principal: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+
+/* Modo Conforto Visual: reduz saturação e neutraliza fundos para maior conforto */
+body.modo-conforto {
+    --cor-fundo: #f2eee7;
+    --cor-card: #fbf8f2;
+    --cor-texto: #35332f;
+    --cor-texto-suave: #625d55;
+
+    --cor-primaria: #58758a;
+    --cor-primaria-hover: #405c70;
+    --cor-secundaria: #648b7b;
+    --cor-secundaria-hover: #4c7062;
+
+    --cor-destaque: #eee3c2;
+    --cor-borda: #d9d0c2;
+
+    --cor-azul: #7898ad;
+    --cor-azul-claro: #e5edf0;
+    --cor-rosa: #c8899c;
+    --cor-rosa-claro: #f1e3e5;
+    --cor-amarelo: #d8bd72;
+    --cor-amarelo-claro: #f3ecd7;
+    --cor-verde: #83a895;
+    --cor-verde-claro: #e5eee7;
+    --cor-laranja: #d6a078;
+    --cor-laranja-claro: #f2e8dc;
+    --cor-roxo: #a294bd;
+    --cor-roxo-claro: #ece8f1;
+    --cor-turquesa: #80aaab;
+    --cor-turquesa-claro: #e4eeee;
+
+    background-image: none;
+}
+
+/* Reset básico */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--fonte-principal);
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
+    line-height: 1.6;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body:not(.modo-conforto) {
+    background-image:
+        radial-gradient(ellipse at 4% 8%, rgba(39, 137, 238, 0.09), transparent 24rem),
+        radial-gradient(ellipse at 96% 22%, rgba(240, 91, 155, 0.08), transparent 25rem),
+        radial-gradient(ellipse at 78% 92%, rgba(39, 185, 130, 0.08), transparent 24rem);
+}
+
+.container {
+    width: 92%;
+    margin: 0 auto;
+}
+
+/* --------------------------------------------------------------------------
+   BARRA DE ACESSIBILIDADE
+   -------------------------------------------------------------------------- */
+.barra-acessibilidade {
+    background: #30304a;
+    color: #ffffff;
+    padding: 0.5rem 0;
+    font-size: 0.85rem;
+}
+
+.container-acessibilidade {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.acessibilidade-titulo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.acessibilidade-titulo svg {
+    width: 19px;
+    height: 19px;
+}
+
+.botoes-acessibilidade {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.botoes-acessibilidade button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #46516b;
+    color: #ffffff;
+    border: 1px solid #65718c;
+    min-height: 34px;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.botoes-acessibilidade button:hover {
+    background: #2589df;
+}
+
+.botoes-acessibilidade button svg {
+    width: 17px;
+    height: 17px;
+}
+
+/* --------------------------------------------------------------------------
+   CABEÇALHO E LOGO OFICIAL NIC
+   -------------------------------------------------------------------------- */
+.cabecalho {
+    position: relative;
+    background: linear-gradient(90deg, #ffffff 0%, #f1f8ff 100%);
+    padding: 0.85rem 0;
+}
+
+.cabecalho::after {
+    content: "";
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: linear-gradient(90deg,
+            var(--cor-azul) 0 17%,
+            var(--cor-rosa) 17% 34%,
+            var(--cor-amarelo) 34% 51%,
+            var(--cor-verde) 51% 68%,
+            var(--cor-laranja) 68% 84%,
+            var(--cor-roxo) 84% 100%);
+}
+
+body.modo-conforto .cabecalho {
+    background: var(--cor-card);
+}
+
+body.modo-conforto .cabecalho::after {
+    border-image: none;
+    background: #b9c8c4;
+}
+
+.container-cabecalho {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-imagem {
+    height: 56px;
+    width: auto;
+    max-width: 110px;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 4px rgba(39, 137, 238, 0.16));
+}
+
+.logo h1 {
+    font-size: 1.3rem;
+    color: var(--cor-primaria);
+    line-height: 1.2;
+}
+
+.slogan {
+    font-size: 0.75rem;
+    color: var(--cor-texto-suave);
+}
+
+/* No celular, os links do topo ficam ocultos */
+.navegacao-topo {
+    display: none;
+}
+
+/* --------------------------------------------------------------------------
+   BOTÕES E DESTAQUES
+   -------------------------------------------------------------------------- */
+.btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: var(--altura-toque-minima);
+    padding: 0.8rem 1.2rem;
+    border-radius: 14px;
+    font-weight: bold;
+    font-size: 1rem;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn svg {
+    width: 19px;
+    height: 19px;
+}
+
+.btn-primario {
+    color: #ffffff !important;
+    background: linear-gradient(110deg, #2589ee, #536fe8 55%, #9168df);
+    box-shadow: 0 4px 0 #245bb0, 0 7px 16px rgba(40, 120, 237, 0.22);
+}
+
+.btn-primario:hover {
+    background: linear-gradient(110deg, #176fce, #455bd0 55%, #7952ca);
+    box-shadow: 0 5px 0 #124f8e, 0 8px 16px rgba(37, 137, 223, 0.22);
+}
+
+.btn-secundario {
+    color: #c83e79 !important;
+    background: #ffe5ef;
+    border: 2px solid #f49abb;
+}
+
+.btn-secundario:hover {
+    background: #ffd3e4;
+}
+
+body.modo-conforto .btn-primario {
+    background: #58758a;
+    box-shadow: none;
+}
+
+body.modo-conforto .btn-secundario {
+    color: #765866 !important;
+    background: #f1e3e5;
+    border-color: #d8b8c1;
+}
+
+.tag-destaque {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #795500;
+    background: #fff0a6;
+    font-size: 0.8rem;
+    font-weight: bold;
+    padding: 0.3rem 0.75rem;
+    border-radius: 20px;
+    margin-bottom: 0.75rem;
+    border: 1px solid #f5d45e;
+}
+
+.tag-destaque svg {
+    width: 16px;
+    height: 16px;
+}
+
+body.modo-conforto .tag-destaque {
+    color: #62583f;
+    background: #f3ecd7;
+    border-color: #ded2ad;
+}
+
+/* --------------------------------------------------------------------------
+   CAMPOS DE FORMULÁRIO, ALERTAS E LINKS
+   -------------------------------------------------------------------------- */
+.grupo-campo {
+    margin-bottom: 1.1rem;
+}
+
+.grupo-campo label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    font-size: 0.9rem;
+}
+
+.grupo-campo .opcional {
+    font-weight: normal;
+    color: var(--cor-texto-suave);
+    font-size: 0.82rem;
+}
+
+.campo-texto {
+    width: 100%;
+    min-height: var(--altura-toque-minima);
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    border: 2px solid #cbdff1;
+    border-radius: 12px;
+    background-color: #fbfdff;
+    color: var(--cor-texto);
+}
+
+.campo-texto:focus {
+    border-color: var(--cor-azul);
+    box-shadow: 0 0 0 3px rgba(39, 137, 238, 0.14);
+    outline: none;
+    background-color: #ffffff;
+}
+
+.campo-textarea {
+    min-height: 80px;
+    resize: vertical;
+    font-family: var(--fonte-principal);
+}
+
+.mensagem-alerta {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.2rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.msg-erro {
+    background-color: #fed7d7;
+    color: #9b2c2c;
+    border: 1px solid #feb2b2;
+}
+
+.msg-sucesso {
+    background-color: #c6f6d5;
+    color: #22543d;
+    border: 1px solid #9ae6b4;
+}
+
+.link-voltar {
+    display: inline-flex;
+    align-items: center;
+    color: var(--cor-primaria);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    min-height: 38px;
+    margin-bottom: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   RODAPÉ
+   -------------------------------------------------------------------------- */
+.rodape {
+    background: #30304a;
+    color: #cbd5e1;
+    text-align: center;
+    padding: 1.5rem 1rem;
+    font-size: 0.8rem;
+    border-top: 4px solid transparent;
+    border-image: linear-gradient(90deg, #2789ee, #f05b9b, #ffc629, #27b982, #9270e8) 1;
+}
+
+body.modo-conforto .rodape {
+    border-image: none;
+    border-top: 2px solid var(--cor-borda);
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVIDADE GLOBAL: TABLET (768px até 1024px)
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) and (max-width: 1024px) {
+    .container {
+        width: 88%;
+        max-width: 900px;
+    }
+
+    .container-cabecalho {
+        justify-content: space-between;
+    }
+
+    .navegacao-topo {
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+    }
+
+    .navegacao-topo a {
+        text-decoration: none;
+        color: var(--cor-texto);
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .btn-pequeno {
+        width: auto !important;
+        min-height: 40px !important;
+        padding: 0.5rem 1.2rem !important;
+    }
+
+    .btn {
+        width: auto;
+        padding: 0.8rem 1.6rem;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVIDADE GLOBAL: DESKTOP (acima de 1025px)
+   -------------------------------------------------------------------------- */
+@media (min-width: 1025px) {
+    .container {
+        width: 85%;
+        max-width: 1140px;
+    }
+
+    .container-cabecalho {
+        justify-content: space-between;
+    }
+
+    .navegacao-topo {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+    }
+
+    .navegacao-topo a {
+        text-decoration: none;
+        color: var(--cor-texto);
+        font-weight: 600;
+        font-size: 1rem;
+        transition: color 0.2s;
+    }
+
+    .navegacao-topo a:hover {
+        color: var(--cor-primaria);
+    }
+
+    .btn-pequeno {
+        width: auto !important;
+        min-height: 42px !important;
+        padding: 0.5rem 1.4rem !important;
+    }
+
+    .btn {
+        width: auto;
+        padding: 0.85rem 1.8rem;
+        font-size: 1.05rem;
+    }
+
+    .btn-bloco {
+        width: 100% !important;
+    }
+}
+
+/* Respeita usuários que preferem menos animações */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}

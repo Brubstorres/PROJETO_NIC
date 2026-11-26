@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área do Responsável — Projeto NIC</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/painel_responsavel.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="pagina-responsavel">
+
+    <!-- BARRA DE ACESSIBILIDADE -->
+    <div class="barra-acessibilidade">
+        <div class="container container-acessibilidade">
+            <span class="acessibilidade-titulo">
+                <i data-lucide="accessibility" aria-hidden="true"></i>
+                Acessibilidade:
+            </span>
+            <div class="botoes-acessibilidade">
+                <button id="btn-diminuir-fonte" title="Diminuir texto">A-</button>
+                <button id="btn-aumentar-fonte" title="Aumentar texto">A+</button>
+                <button id="btn-modo-leitura" title="Modo Conforto">
+                    <i data-lucide="sun-moon" aria-hidden="true"></i>
+                    Modo Conforto
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CABEÇALHO DO PAINEL -->
+    <header class="cabecalho-responsavel">
+        <div class="container container-cabecalho-resp">
+            <div class="marca-responsavel">
+                <img src="images/nic-logo.png" alt="Logo do Projeto NIC" class="logo-imagem">
+                <div>
+                    <h1 class="titulo-painel">Painel do Responsável</h1>
+                    <p class="saudacao-resp" id="saudacao-responsavel">Acompanhamento pedagógico e sensorial</p>
+                </div>
+            </div>
+
+            <div class="acoes-cabecalho-resp">
+                <button type="button" id="btn-atualizar-tudo" class="btn-topo-resp" title="Recarregar dados do servidor">
+                    <i data-lucide="refresh-cw" aria-hidden="true"></i>
+                    Atualizar
+                </button>
+                <a href="selecao_perfil.html" class="btn-topo-resp">
+                    <i data-lucide="users" aria-hidden="true"></i>
+                    Perfis
+                </a>
+                <a href="atividades.html" class="btn-topo-resp btn-topo-destaque">
+                    <i data-lucide="palette" aria-hidden="true"></i>
+                    Área da Criança
+                </a>
+                <button type="button" id="btn-sair-resp" class="btn-topo-resp btn-topo-sair">
+                    <i data-lucide="log-out" aria-hidden="true"></i>
+                    Sair
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container painel-principal">
+
+        <!-- BANNER DE STATUS DO SERVIDOR -->
+        <div id="banner-status-api" class="banner-status-api" style="display: none;">
+            <div class="banner-status-conteudo">
+                <i data-lucide="wifi-off" aria-hidden="true"></i>
+                <span id="texto-status-api">Não foi possível conectar ao servidor backend.</span>
+            </div>
+        </div>
+
+        <!-- MENSAGEM GLOBAL DE FEEDBACK -->
+        <div id="mensagem-alerta" class="mensagem-alerta" style="display: none;"></div>
+
+        <!-- RESUMO DE INDICADORES (KPIs) -->
+        <section class="grade-resumo" aria-label="Resumo geral">
+            <article class="card-kpi kpi-azul">
+                <span class="kpi-icone">
+                    <i data-lucide="smile" aria-hidden="true"></i>
+                </span>
+                <div>
+                    <strong class="kpi-valor" id="kpi-criancas">0</strong>
+                    <span class="kpi-rotulo">Crianças</span>
+                </div>
+            </article>
+
+            <article class="card-kpi kpi-verde">
+                <span class="kpi-icone">
+                    <i data-lucide="check-circle-2" aria-hidden="true"></i>
+                </span>
+                <div>
+                    <strong class="kpi-valor" id="kpi-atividades">0</strong>
+                    <span class="kpi-rotulo">Atividades feitas</span>
+                </div>
+            </article>
+
+            <article class="card-kpi kpi-ambar">
+                <span class="kpi-icone">
+                    <i data-lucide="trophy" aria-hidden="true"></i>
+                </span>
+                <div>
+                    <strong class="kpi-valor" id="kpi-pontos">0</strong>
+                    <span class="kpi-rotulo">Pontos totais</span>
+                </div>
+            </article>
+
+            <article class="card-kpi kpi-coral">
+                <span class="kpi-icone">
+                    <i data-lucide="clipboard-list" aria-hidden="true"></i>
+                </span>
+                <div>
+                    <strong class="kpi-valor" id="kpi-questionarios">0</strong>
+                    <span class="kpi-rotulo">Questionários</span>
+                </div>
+            </article>
+        </section>
+
+        <!-- BARRA DE ABAS -->
+        <nav class="barra-abas-resp" aria-label="Seções do painel">
+            <div class="lista-abas-resp">
+                <button class="btn-aba ativa" data-aba="aba-criancas">
+                    <i data-lucide="users" aria-hidden="true"></i>
+                    Crianças e Progresso
+                </button>
+                <button class="btn-aba" data-aba="aba-questionario">
+                    <i data-lucide="clipboard-list" aria-hidden="true"></i>
+                    Questionário Sensorial
+                </button>
+                <button class="btn-aba" data-aba="aba-recompensas">
+                    <i data-lucide="award" aria-hidden="true"></i>
+                    Recompensas e Atividades
+                </button>
+                <button class="btn-aba" data-aba="aba-educacional">
+                    <i data-lucide="graduation-cap" aria-hidden="true"></i>
+                    Suporte Escolar
+                </button>
+                <button class="btn-aba" data-aba="aba-conta">
+                    <i data-lucide="user-cog" aria-hidden="true"></i>
+                    Minha Conta
+                </button>
+            </div>
+        </nav>
+
+        <!-- ================================================================
+             ABA 1: CRIANÇAS E PROGRESSO (/crianca + /progresso)
+             ================================================================ -->
+        <section class="conteudo-aba aba-visivel" id="aba-criancas">
+            <div class="grade-painel duas-colunas">
+
+                <!-- FORMULÁRIO DE CRIANÇA -->
+                <article class="card-painel">
+                    <div class="card-painel-cabecalho">
+                        <div class="card-painel-titulo">
+                            <span class="icone-secao-resp">
+                                <i data-lucide="user-plus" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h2 id="titulo-form-crianca">Cadastrar Criança</h2>
+                                <p>Vincule os perfis sob seu acompanhamento.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="form-crianca">
+                        <input type="hidden" id="crianca-id-edit">
+
+                        <div class="linha-campos">
+                            <div class="grupo-campo">
+                                <label for="crianca-nome">Nome da criança</label>
+                                <input type="text" id="crianca-nome" class="campo-texto" placeholder="Ex: Lucas Silva" required>
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="crianca-idade">Idade</label>
+                                <input type="number" id="crianca-idade" class="campo-texto" min="1" max="18" placeholder="Ex: 7" required>
+                            </div>
+                        </div>
+
+                        <div class="linha-campos">
+                            <div class="grupo-campo">
+                                <label for="crianca-genero">Gênero <span class="opcional">(opcional)</span></label>
+                                <select id="crianca-genero" class="campo-texto">
+                                    <option value="">Prefiro não informar</option>
+                                    <option value="Masculino">Masculino</option>
+                                    <option value="Feminino">Feminino</option>
+                                    <option value="Outro">Outro</option>
+                                </select>
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="crianca-nascimento">Data de nascimento <span class="opcional">(opcional)</span></label>
+                                <input type="date" id="crianca-nascimento" class="campo-texto">
+                            </div>
+                        </div>
+
+                        <div class="grupo-campo">
+                            <label for="crianca-responsavel">Responsável vinculado</label>
+                            <select id="crianca-responsavel" class="campo-texto" required>
+                                <option value="">Carregando responsáveis...</option>
+                            </select>
+                        </div>
+
+                        <div class="acoes-form">
+                            <button type="submit" class="btn btn-resp-primario">Salvar Criança</button>
+                            <button type="button" id="btn-cancelar-crianca" class="btn btn-resp-secundario" style="display: none;">Cancelar Edição</button>
+                        </div>
+                    </form>
+                </article>
+
+                <!-- LISTA DE CRIANÇAS E PROGRESSO -->
+                <div class="grade-painel">
+                    <article class="card-painel">
+                        <div class="card-painel-cabecalho">
+                            <div class="card-painel-titulo">
+                                <span class="icone-secao-resp tom-verde">
+                                    <i data-lucide="users" aria-hidden="true"></i>
+                                </span>
+                                <div>
+                                    <h2>Crianças Cadastradas</h2>
+                                    <p>Gerencie perfis cadastrados no sistema.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="lista-criancas" class="lista-registros"></div>
+                    </article>
+
+                    <article class="card-painel">
+                        <div class="card-painel-cabecalho">
+                            <div class="card-painel-titulo">
+                                <span class="icone-secao-resp tom-ambar">
+                                    <i data-lucide="trending-up" aria-hidden="true"></i>
+                                </span>
+                                <div>
+                                    <h2 id="titulo-form-progresso">Registrar Progresso</h2>
+                                    <p>Acompanhe evolução, pontos e conquistas.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form id="form-progresso">
+                            <input type="hidden" id="progresso-id-edit">
+                            <div class="linha-campos">
+                                <div class="grupo-campo">
+                                    <label for="progresso-crianca">Criança</label>
+                                    <select id="progresso-crianca" class="campo-texto" required>
+                                        <option value="">Selecione uma criança...</option>
+                                    </select>
+                                </div>
+                                <div class="grupo-campo">
+                                    <label for="progresso-atividades">Atividades realizadas</label>
+                                    <input type="number" id="progresso-atividades" class="campo-texto" min="0" value="0" required>
+                                </div>
+                            </div>
+
+                            <div class="linha-campos">
+                                <div class="grupo-campo">
+                                    <label for="progresso-pontos">Total de pontos</label>
+                                    <input type="number" id="progresso-pontos" class="campo-texto" min="0" value="0" required>
+                                </div>
+                                <div class="grupo-campo">
+                                    <label for="progresso-recompensas">Recompensas resgatadas</label>
+                                    <input type="number" id="progresso-recompensas" class="campo-texto" min="0" value="0" required>
+                                </div>
+                            </div>
+
+                            <div class="acoes-form">
+                                <button type="submit" class="btn btn-resp-sucesso">Salvar Progresso</button>
+                                <button type="button" id="btn-cancelar-progresso" class="btn btn-resp-secundario" style="display: none;">Cancelar</button>
+                            </div>
+                        </form>
+
+                        <div id="lista-progresso" class="lista-registros" style="margin-top: 1.1rem;"></div>
+                    </article>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================
+             ABA 2: QUESTIONÁRIO SENSORIAL (/questionario)
+             ================================================================ -->
+        <section class="conteudo-aba" id="aba-questionario" style="display: none;">
+            <div class="grade-painel duas-colunas">
+
+                <article class="card-painel">
+                    <div class="card-painel-cabecalho">
+                        <div class="card-painel-titulo">
+                            <span class="icone-secao-resp tom-coral">
+                                <i data-lucide="clipboard-list" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h2 id="titulo-form-questionario">Mapeamento Sensorial</h2>
+                                <p>Registre preferências, comunicação e sensibilidades.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="form-questionario">
+                        <input type="hidden" id="quest-id-edit">
+
+                        <div class="linha-campos tres-colunas">
+                            <div class="grupo-campo">
+                                <label for="quest-nome">Nome</label>
+                                <input type="text" id="quest-nome" class="campo-texto" placeholder="Nome da criança" required>
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="quest-idade">Idade</label>
+                                <input type="number" id="quest-idade" class="campo-texto" min="1" max="18" required>
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="quest-nivel">Nível de suporte</label>
+                                <select id="quest-nivel" class="campo-texto">
+                                    <option value="">Selecione...</option>
+                                    <option value="Nível 1 - Leve">Nível 1 - Leve</option>
+                                    <option value="Nível 2 - Moderado">Nível 2 - Moderado</option>
+                                    <option value="Nível 3 - Substancial">Nível 3 - Substancial</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grupo-campo">
+                            <label>Habilidades e características</label>
+                            <div class="grupo-checks">
+                                <label class="check-item"><input type="checkbox" id="quest-fala"> Fala</label>
+                                <label class="check-item"><input type="checkbox" id="quest-escreve"> Escreve</label>
+                                <label class="check-item"><input type="checkbox" id="quest-ler"> Sabe ler</label>
+                                <label class="check-item"><input type="checkbox" id="quest-reativo"> Reativo</label>
+                            </div>
+                        </div>
+
+                        <div class="grupo-campo">
+                            <label for="quest-preferencias">Preferências e interesses</label>
+                            <textarea id="quest-preferencias" class="campo-texto campo-textarea" placeholder="Ex: música calma, dinossauros, cores azuis..."></textarea>
+                        </div>
+
+                        <div class="linha-campos">
+                            <div class="grupo-campo">
+                                <label for="quest-hiper">Hipersensibilidade</label>
+                                <textarea id="quest-hiper" class="campo-texto campo-textarea" placeholder="Sons altos, luz forte, texturas..."></textarea>
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="quest-hipo">Hiposensibilidade</label>
+                                <textarea id="quest-hipo" class="campo-texto campo-textarea" placeholder="Busca movimento, pressão profunda..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="acoes-form">
+                            <button type="submit" class="btn btn-resp-primario">Salvar Questionário</button>
+                            <button type="button" id="btn-cancelar-quest" class="btn btn-resp-secundario" style="display: none;">Cancelar</button>
+                        </div>
+                    </form>
+                </article>
+
+                <article class="card-painel">
+                    <div class="card-painel-cabecalho">
+                        <div class="card-painel-titulo">
+                            <span class="icone-secao-resp">
+                                <i data-lucide="file-text" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h2>Questionários Registrados</h2>
+                                <p>Consulte ou atualize o perfil sensorial.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="lista-questionarios" class="lista-registros"></div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ================================================================
+             ABA 3: RECOMPENSAS E ATIVIDADES (/recompensa + /atividade)
+             ================================================================ -->
+        <section class="conteudo-aba" id="aba-recompensas" style="display: none;">
+            <div class="grade-painel duas-colunas">
+
+                <!-- RECOMPENSAS -->
+                <article class="card-painel">
+                    <div class="card-painel-cabecalho">
+                        <div class="card-painel-titulo">
+                            <span class="icone-secao-resp tom-ambar">
+                                <i data-lucide="trophy" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h2 id="titulo-form-recompensa">Nova Recompensa</h2>
+                                <p>Reforço positivo para celebrar conquistas.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="form-recompensa">
+                        <input type="hidden" id="recompensa-id-edit">
+                        <div class="linha-campos">
+                            <div class="grupo-campo">
+                                <label for="recompensa-nome">Nome da recompensa</label>
+                                <input type="text" id="recompensa-nome" class="campo-texto" placeholder="Ex: 20 min de desenho favorito" required>
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="recompensa-pontos">Pontos necessários</label>
+                                <input type="number" id="recompensa-pontos" class="campo-texto" min="1" value="20" required>
+                            </div>
+                        </div>
+
+                        <div class="grupo-campo">
+                            <label for="recompensa-crianca">Criança <span class="opcional">(opcional)</span></label>
+                            <select id="recompensa-crianca" class="campo-texto">
+                                <option value="">Todas as crianças</option>
+                            </select>
+                        </div>
+
+                        <div class="acoes-form">
+                            <button type="submit" class="btn btn-resp-sucesso">Salvar Recompensa</button>
+                            <button type="button" id="btn-cancelar-recompensa" class="btn btn-resp-secundario" style="display: none;">Cancelar</button>
+                        </div>
+                    </form>
+
+                    <div id="lista-recompensas" class="lista-registros" style="margin-top: 1.1rem;"></div>
+                </article>
+
+                <!-- ATIVIDADES PERSONALIZADAS -->
+                <article class="card-painel">
+                    <div class="card-painel-cabecalho">
+                        <div class="card-painel-titulo">
+                            <span class="icone-secao-resp tom-verde">
+                                <i data-lucide="puzzle" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h2>Atividades da Plataforma</h2>
+                                <p>Cadastre desafios ligados a uma recompensa.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="form-atividade">
+                        <div class="linha-campos">
+                            <div class="grupo-campo">
+                                <label for="ativ-nome">Título da atividade</label>
+                                <input type="text" id="ativ-nome" class="campo-texto" placeholder="Ex: Emoções do dia" required>
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="ativ-categoria">Categoria</label>
+                                <input type="text" id="ativ-categoria" class="campo-texto" placeholder="Ex: Emoções, Cores, Rotina" required>
+                            </div>
+                        </div>
+
+                        <div class="grupo-campo">
+                            <label for="ativ-descricao">Descrição</label>
+                            <input type="text" id="ativ-descricao" class="campo-texto" placeholder="Descreva o objetivo da atividade" required>
+                        </div>
+
+                        <div class="linha-campos tres-colunas">
+                            <div class="grupo-campo">
+                                <label for="ativ-tipo">Tipo</label>
+                                <select id="ativ-tipo" class="campo-texto" required>
+                                    <option value="Visual">Visual</option>
+                                    <option value="Auditiva">Auditiva</option>
+                                    <option value="Motora">Motora</option>
+                                </select>
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="ativ-dificuldade">Dificuldade</label>
+                                <select id="ativ-dificuldade" class="campo-texto" required>
+                                    <option value="Fácil">Fácil</option>
+                                    <option value="Média">Média</option>
+                                    <option value="Desafiadora">Desafiadora</option>
+                                </select>
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="ativ-nivel">Nível</label>
+                                <input type="number" id="ativ-nivel" class="campo-texto" min="1" value="1" required>
+                            </div>
+                        </div>
+
+                        <div class="linha-campos tres-colunas">
+                            <div class="grupo-campo">
+                                <label for="ativ-pontos">Pontos</label>
+                                <input type="number" id="ativ-pontos" class="campo-texto" min="5" value="10" required>
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="ativ-imagem">Imagem</label>
+                                <input type="text" id="ativ-imagem" class="campo-texto" value="images/Alegria.png" required>
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="ativ-recompensa">Recompensa</label>
+                                <select id="ativ-recompensa" class="campo-texto" required>
+                                    <option value="">Cadastre uma recompensa antes</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <input type="hidden" id="ativ-audio" value="sem-audio">
+
+                        <button type="submit" class="btn btn-resp-primario">Cadastrar Atividade</button>
+                    </form>
+
+                    <div id="lista-atividades" class="lista-registros" style="margin-top: 1.1rem;"></div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ================================================================
+             ABA 4: SUPORTE ESCOLAR (/educacional)
+             ================================================================ -->
+        <section class="conteudo-aba" id="aba-educacional" style="display: none;">
+            <div class="grade-painel duas-colunas">
+
+                <article class="card-painel">
+                    <div class="card-painel-cabecalho">
+                        <div class="card-painel-titulo">
+                            <span class="icone-secao-resp">
+                                <i data-lucide="graduation-cap" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h2 id="titulo-form-educacional">Vincular Educador / Escola</h2>
+                                <p>Integre a equipe pedagógica ao acompanhamento.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="form-educacional">
+                        <input type="hidden" id="educ-id-edit">
+
+                        <div class="linha-campos">
+                            <div class="grupo-campo">
+                                <label for="educ-nome">Nome do educador</label>
+                                <input type="text" id="educ-nome" class="campo-texto" placeholder="Ex: Prof. Mariana" required>
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="educ-crianca">Criança acompanhada</label>
+                                <select id="educ-crianca" class="campo-texto" required>
+                                    <option value="">Selecione uma criança...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="linha-campos tres-colunas">
+                            <div class="grupo-campo">
+                                <label for="educ-escola">Escola / Unidade</label>
+                                <input type="text" id="educ-escola" class="campo-texto" placeholder="Ex: EMEF Central">
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="educ-nome-escola">Turma / Complemento</label>
+                                <input type="text" id="educ-nome-escola" class="campo-texto" placeholder="Ex: Sala de Recursos">
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="educ-serie">Ano / Série</label>
+                                <input type="number" id="educ-serie" class="campo-texto" min="1" max="12" placeholder="Ex: 2">
+                            </div>
+                        </div>
+
+                        <div class="linha-campos">
+                            <div class="grupo-campo">
+                                <label for="educ-email">E-mail do educador</label>
+                                <input type="email" id="educ-email" class="campo-texto" placeholder="educador@escola.com" required>
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="educ-senha">Senha de acesso</label>
+                                <input type="password" id="educ-senha" class="campo-texto" minlength="4" placeholder="Mínimo 4 caracteres" required>
+                            </div>
+                        </div>
+
+                        <div class="acoes-form">
+                            <button type="submit" class="btn btn-resp-primario">Salvar Educador</button>
+                            <button type="button" id="btn-cancelar-educ" class="btn btn-resp-secundario" style="display: none;">Cancelar</button>
+                        </div>
+                    </form>
+                </article>
+
+                <article class="card-painel">
+                    <div class="card-painel-cabecalho">
+                        <div class="card-painel-titulo">
+                            <span class="icone-secao-resp tom-verde">
+                                <i data-lucide="school" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h2>Equipe Educacional Vinculada</h2>
+                                <p>Educadores e escolas conectados às crianças.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="lista-educacionais" class="lista-registros"></div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ================================================================
+             ABA 5: MINHA CONTA (/usuario)
+             ================================================================ -->
+        <section class="conteudo-aba" id="aba-conta" style="display: none;">
+            <article class="card-painel" style="max-width: 780px; margin: 0 auto;">
+                <div class="card-painel-cabecalho">
+                    <div class="card-painel-titulo">
+                        <span class="icone-secao-resp">
+                            <i data-lucide="user-cog" aria-hidden="true"></i>
+                        </span>
+                        <div>
+                            <h2>Dados do Responsável</h2>
+                            <p>Atualize suas informações cadastrais no Projeto NIC.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="form-conta-resp">
+                    <div class="grupo-campo">
+                        <label for="conta-selecionar">Selecionar conta ativa</label>
+                        <select id="conta-selecionar" class="campo-texto"></select>
+                    </div>
+
+                    <div class="linha-campos">
+                        <div class="grupo-campo">
+                            <label for="conta-nome">Nome completo</label>
+                            <input type="text" id="conta-nome" class="campo-texto" required>
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="conta-email">E-mail</label>
+                            <input type="email" id="conta-email" class="campo-texto" required>
+                        </div>
+                    </div>
+
+                    <div class="linha-campos tres-colunas">
+                        <div class="grupo-campo">
+                            <label for="conta-telefone">Telefone</label>
+                            <input type="tel" id="conta-telefone" class="campo-texto">
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="conta-idade">Idade</label>
+                            <input type="number" id="conta-idade" class="campo-texto" min="18" max="120">
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="conta-cpf">CPF <span class="opcional">(opcional)</span></label>
+                            <input type="text" id="conta-cpf" class="campo-texto">
+                        </div>
+                    </div>
+
+                    <div class="linha-campos tres-colunas">
+                        <div class="grupo-campo">
+                            <label for="conta-cidade">Cidade</label>
+                            <input type="text" id="conta-cidade" class="campo-texto">
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="conta-estado">Estado</label>
+                            <input type="text" id="conta-estado" class="campo-texto">
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="conta-cep">CEP</label>
+                            <input type="text" id="conta-cep" class="campo-texto">
+                        </div>
+                    </div>
+
+                    <div class="linha-campos">
+                        <div class="grupo-campo">
+                            <label for="conta-pais">País</label>
+                            <input type="text" id="conta-pais" class="campo-texto" value="Brasil">
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="conta-senha">Nova senha <span class="opcional">(deixe vazio para manter)</span></label>
+                            <input type="password" id="conta-senha" class="campo-texto" minlength="4" placeholder="••••••••">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-resp-primario">Salvar Dados da Conta</button>
+                </form>
+            </article>
+        </section>
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+    </script>
+    <script src="script.js"></script>
+    <script src="painel_responsavel.js"></script>
+</body>
+
+</html>
+

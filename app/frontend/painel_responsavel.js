@@ -1,0 +1,864 @@
+// ==========================================================================
+// PROJETO NIC — LÓGICA DO PAINEL DO RESPONSÁVEL
+// Integra as rotas: /usuario, /crianca, /progresso, /questionario,
+// /recompensa, /atividade e /educacional.
+// ==========================================================================
+
+const API_BASE = "http://127.0.0.1:8000";
+
+const estadoPainel = {
+    usuarioLogado: JSON.parse(localStorage.getItem("usuarioLogado") || "null"),
+    usuarios: [],
+    criancas: [],
+    progressos: [],
+    questionarios: [],
+    recompensas: [],
+    atividades: [],
+    educacionais: []
+};
+
+// --------------------------------------------------------------------------
+// UTILITÁRIOS DE REDE E INTERFACE
+// --------------------------------------------------------------------------
+async function apiRequest(caminho, opcoes = {}) {
+    const config = {
+        headers: { "Content-Type": "application/json", ...(opcoes.headers || {}) },
+        ...opcoes
+    };
+
+    const resposta = await fetch(`${API_BASE}${caminho}`, config);
+    const texto = await resposta.text();
+    let dados = null;
+    if (texto) {
+        try {
+            dados = JSON.parse(texto);
+        } catch {
+            dados = { detail: texto };
+        }
+    }
+
+    if (!resposta.ok) {
+        const mensagemErro = dados?.detail || `Erro na requisição (${resposta.status}).`;
+        throw new Error(typeof mensagemErro === "string" ? mensagemErro : JSON.stringify(mensagemErro));
+    }
+
+    return dados;
+}
+
+function mostrarStatusApi(online, mensagem = "") {
+    const banner = document.getElementById("banner-status-api");
+    const textoEl = document.getElementById("texto-status-api");
+    if (!banner || !textoEl) return;
+
+    if (online) {
+        banner.style.display = "none";
+    } else {
+        textoEl.textContent = mensagem || "Servidor offline. Inicie o backend FastAPI na porta 8000 para salvar e carregar dados.";
+        banner.style.display = "flex";
+    }
+}
+
+function escaparHtml(valor) {
+    return String(valor ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function valorOuNull(valor) {
+    const limpo = typeof valor === "string" ? valor.trim() : valor;
+    return limpo === "" || limpo === undefined ? null : limpo;
+}
+
+function nomeCriancaPorId(id) {
+    const c = estadoPainel.criancas.find((item) => item.id === id);
+    return c ? c.nome : `Criança #${id}`;
+}
+
+function nomeResponsavelPorId(id) {
+    const u = estadoPainel.usuarios.find((item) => item.id === id);
+    return u ? u.nome : `Responsável #${id}`;
+}
+
+function nomeRecompensaPorId(id) {
+    const r = estadoPainel.recompensas.find((item) => item.id === id);
+    return r ? r.nome : `Recompensa #${id}`;
+}
+
+function criarElemento(tag, classe, html = "") {
+    const el = document.createElement(tag);
+    if (classe) el.className = classe;
+    if (html) el.innerHTML = html;
+    return el;
+}
+
+function popularSelect(selectId, itens, textoVazio, rotuloFn, valorSelecionado = "") {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+
+    const valorAtual = valorSelecionado !== "" ? String(valorSelecionado) : select.value;
+    select.innerHTML = `<option value="">${escaparHtml(textoVazio)}</option>`;
+
+    itens.forEach((item) => {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = rotuloFn(item);
+        select.appendChild(option);
+    });
+
+    if (valorAtual && itens.some((i) => String(i.id) === valorAtual)) {
+        select.value = valorAtual;
+    } else if (itens.length > 0 && select.required) {
+        select.value = String(itens[0].id);
+    }
+}
+
+// --------------------------------------------------------------------------
+// CARREGAMENTO GLOBAL DE TODAS AS ROTAS
+// --------------------------------------------------------------------------
+async function carregarTodosOsDados() {
+    try {
+        const [
+            usuarios,
+            criancas,
+            progressos,
+            questionarios,
+            recompensas,
+            atividades,
+            educacionais
+        ] = await Promise.all([
+            apiRequest("/usuario/listar"),
+            apiRequest("/crianca/"),
+            apiRequest("/progresso/listar"),
+            apiRequest("/questionario/listar"),
+            apiRequest("/recompensa/listar"),
+            apiRequest("/atividade/"),
+            apiRequest("/educacional/")
+        ]);
+
+        estadoPainel.usuarios = usuarios || [];
+        estadoPainel.criancas = criancas || [];
+        estadoPainel.progressos = progressos || [];
+        estadoPainel.questionarios = questionarios || [];
+        estadoPainel.recompensas = recompensas || [];
+        estadoPainel.atividades = atividades || [];
+        estadoPainel.educacionais = educacionais || [];
+
+        mostrarStatusApi(true);
+        atualizarInterfaceCompleta();
+    } catch (erro) {
+        mostrarStatusApi(false, "Não foi possível conectar ao servidor backend (http://127.0.0.1:8000).");
+        atualizarInterfaceCompleta();
+    }
+}
+
+function atualizarInterfaceCompleta() {
+    atualizarCabecalhoEKpis();
+    atualizarSelects();
+    renderizarCriancas();
+    renderizarProgressos();
+    renderizarQuestionarios();
+    renderizarRecompensas();
+    renderizarAtividades();
+    renderizarEducacionais();
+    preencherContaAtiva();
+
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+}
+
+function atualizarCabecalhoEKpis() {
+    const saudacao = document.getElementById("saudacao-responsavel");
+    if (saudacao && estadoPainel.usuarioLogado?.nome) {
+        saudacao.textContent = `Olá, ${estadoPainel.usuarioLogado.nome} — Acompanhamento pedagógico e sensorial`;
+    }
+
+    const totalAtividades = estadoPainel.progressos.reduce((acc, p) => acc + (p.atividadesRealizadas || 0), 0);
+    const totalPontos = estadoPainel.progressos.reduce((acc, p) => acc + (p.totalPontos || 0), 0);
+
+    document.getElementById("kpi-criancas").textContent = estadoPainel.criancas.length;
+    document.getElementById("kpi-atividades").textContent = totalAtividades;
+    document.getElementById("kpi-pontos").textContent = totalPontos;
+    document.getElementById("kpi-questionarios").textContent = estadoPainel.questionarios.length;
+}
+
+function atualizarSelects() {
+    const respPadrao = estadoPainel.usuarioLogado?.id || "";
+    popularSelect("crianca-responsavel", estadoPainel.usuarios, "Selecione um responsável...", (u) => `${u.nome} (${u.email})`, respPadrao);
+    popularSelect("progresso-crianca", estadoPainel.criancas, "Selecione uma criança...", (c) => `${c.nome} (${c.idade} anos)`);
+    popularSelect("recompensa-crianca", estadoPainel.criancas, "Todas as crianças", (c) => c.nome);
+    popularSelect("ativ-recompensa", estadoPainel.recompensas, "Cadastre uma recompensa antes", (r) => `${r.nome} (${r.pontos} pts)`);
+    popularSelect("educ-crianca", estadoPainel.criancas, "Selecione uma criança...", (c) => c.nome);
+    popularSelect("conta-selecionar", estadoPainel.usuarios, "Selecione uma conta...", (u) => `${u.nome} (${u.email})`, respPadrao);
+}
+
+// --------------------------------------------------------------------------
+// 1. CRIANÇAS (/crianca)
+// --------------------------------------------------------------------------
+function renderizarCriancas() {
+    const container = document.getElementById("lista-criancas");
+    container.innerHTML = "";
+
+    if (estadoPainel.criancas.length === 0) {
+        container.innerHTML = '<div class="estado-vazio">Nenhuma criança cadastrada ainda.</div>';
+        return;
+    }
+
+    estadoPainel.criancas.forEach((c) => {
+        const card = criarElemento("div", "item-registro", `
+            <div class="item-registro-topo">
+                <div>
+                    <h3>${escaparHtml(c.nome)}</h3>
+                    <p>${c.idade} anos${c.genero ? " • " + escaparHtml(c.genero) : ""} • Resp.: ${escaparHtml(nomeResponsavelPorId(c.responsavel_id))}</p>
+                </div>
+                <div class="acoes-item">
+                    <button type="button" class="btn-acao-mini" data-editar-crianca="${c.id}">
+                        <i data-lucide="pencil" aria-hidden="true"></i> Editar
+                    </button>
+                    <button type="button" class="btn-acao-mini excluir" data-deletar-crianca="${c.id}">
+                        <i data-lucide="trash-2" aria-hidden="true"></i> Excluir
+                    </button>
+                </div>
+            </div>
+        `);
+        container.appendChild(card);
+    });
+
+    container.querySelectorAll("[data-editar-crianca]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const c = estadoPainel.criancas.find((item) => item.id === Number(btn.dataset.editarCrianca));
+            if (!c) return;
+            document.getElementById("crianca-id-edit").value = c.id;
+            document.getElementById("crianca-nome").value = c.nome;
+            document.getElementById("crianca-idade").value = c.idade;
+            document.getElementById("crianca-genero").value = c.genero || "";
+            document.getElementById("crianca-nascimento").value = c.data_nascimento || "";
+            document.getElementById("crianca-responsavel").value = c.responsavel_id || "";
+            document.getElementById("titulo-form-crianca").textContent = `Editando ${c.nome}`;
+            document.getElementById("btn-cancelar-crianca").style.display = "inline-flex";
+        });
+    });
+
+    container.querySelectorAll("[data-deletar-crianca]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+            try {
+                await apiRequest(`/crianca/deletar/${btn.dataset.deletarCrianca}`, { method: "DELETE" });
+                exibirMensagem("Criança removida com sucesso.", "sucesso");
+                await carregarTodosOsDados();
+            } catch (erro) {
+                exibirMensagem(erro.message, "erro");
+            }
+        });
+    });
+}
+
+function resetarFormCrianca() {
+    document.getElementById("form-crianca").reset();
+    document.getElementById("crianca-id-edit").value = "";
+    document.getElementById("titulo-form-crianca").textContent = "Cadastrar Criança";
+    document.getElementById("btn-cancelar-crianca").style.display = "none";
+    atualizarSelects();
+}
+
+document.getElementById("btn-cancelar-crianca")?.addEventListener("click", resetarFormCrianca);
+
+document.getElementById("form-crianca")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const idEdit = document.getElementById("crianca-id-edit").value;
+    const payload = {
+        nome: document.getElementById("crianca-nome").value.trim(),
+        idade: Number(document.getElementById("crianca-idade").value),
+        genero: valorOuNull(document.getElementById("crianca-genero").value),
+        data_nascimento: valorOuNull(document.getElementById("crianca-nascimento").value),
+        responsavel_id: Number(document.getElementById("crianca-responsavel").value)
+    };
+
+    try {
+        if (idEdit) {
+            await apiRequest(`/crianca/atualizar/${idEdit}`, { method: "PUT", body: JSON.stringify(payload) });
+            exibirMensagem("Dados da criança atualizados!", "sucesso");
+        } else {
+            await apiRequest("/crianca/", { method: "POST", body: JSON.stringify(payload) });
+            exibirMensagem("Criança cadastrada com sucesso!", "sucesso");
+        }
+        resetarFormCrianca();
+        await carregarTodosOsDados();
+    } catch (erro) {
+        exibirMensagem(erro.message, "erro");
+    }
+});
+
+// --------------------------------------------------------------------------
+// 2. PROGRESSO (/progresso)
+// --------------------------------------------------------------------------
+function renderizarProgressos() {
+    const container = document.getElementById("lista-progresso");
+    container.innerHTML = "";
+
+    if (estadoPainel.progressos.length === 0) {
+        container.innerHTML = '<div class="estado-vazio">Nenhum progresso registrado ainda.</div>';
+        return;
+    }
+
+    estadoPainel.progressos.forEach((p) => {
+        const card = criarElemento("div", "item-registro", `
+            <div class="item-registro-topo">
+                <div>
+                    <h3>${escaparHtml(nomeCriancaPorId(p.crianca_id))}</h3>
+                    <div class="badges-lista" style="margin-top: 0.35rem;">
+                        <span class="badge-info badge-verde">${p.atividadesRealizadas} atividades</span>
+                        <span class="badge-info badge-ambar">${p.totalPontos} pontos</span>
+                        <span class="badge-info">${p.recompensasResgatadas} recompensas</span>
+                    </div>
+                </div>
+                <div class="acoes-item">
+                    <button type="button" class="btn-acao-mini" data-editar-progresso="${p.id}">
+                        <i data-lucide="pencil" aria-hidden="true"></i> Editar
+                    </button>
+                    <button type="button" class="btn-acao-mini excluir" data-deletar-progresso="${p.id}">
+                        <i data-lucide="trash-2" aria-hidden="true"></i> Excluir
+                    </button>
+                </div>
+            </div>
+        `);
+        container.appendChild(card);
+    });
+
+    container.querySelectorAll("[data-editar-progresso]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const p = estadoPainel.progressos.find((item) => item.id === Number(btn.dataset.editarProgresso));
+            if (!p) return;
+            document.getElementById("progresso-id-edit").value = p.id;
+            document.getElementById("progresso-crianca").value = p.crianca_id;
+            document.getElementById("progresso-atividades").value = p.atividadesRealizadas;
+            document.getElementById("progresso-pontos").value = p.totalPontos;
+            document.getElementById("progresso-recompensas").value = p.recompensasResgatadas;
+            document.getElementById("titulo-form-progresso").textContent = "Editando Progresso";
+            document.getElementById("btn-cancelar-progresso").style.display = "inline-flex";
+        });
+    });
+
+    container.querySelectorAll("[data-deletar-progresso]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+            try {
+                await apiRequest(`/progresso/deletar/${btn.dataset.deletarProgresso}`, { method: "DELETE" });
+                exibirMensagem("Registro de progresso excluído.", "sucesso");
+                await carregarTodosOsDados();
+            } catch (erro) {
+                exibirMensagem(erro.message, "erro");
+            }
+        });
+    });
+}
+
+function resetarFormProgresso() {
+    document.getElementById("form-progresso").reset();
+    document.getElementById("progresso-id-edit").value = "";
+    document.getElementById("titulo-form-progresso").textContent = "Registrar Progresso";
+    document.getElementById("btn-cancelar-progresso").style.display = "none";
+    atualizarSelects();
+}
+
+document.getElementById("btn-cancelar-progresso")?.addEventListener("click", resetarFormProgresso);
+
+document.getElementById("form-progresso")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const idEdit = document.getElementById("progresso-id-edit").value;
+    const payload = {
+        crianca_id: Number(document.getElementById("progresso-crianca").value),
+        atividadesRealizadas: Number(document.getElementById("progresso-atividades").value),
+        totalPontos: Number(document.getElementById("progresso-pontos").value),
+        recompensasResgatadas: Number(document.getElementById("progresso-recompensas").value)
+    };
+
+    try {
+        if (idEdit) {
+            await apiRequest(`/progresso/atualizar/${idEdit}`, { method: "PUT", body: JSON.stringify(payload) });
+            exibirMensagem("Progresso atualizado com sucesso!", "sucesso");
+        } else {
+            await apiRequest("/progresso/", { method: "POST", body: JSON.stringify(payload) });
+            exibirMensagem("Progresso registrado com sucesso!", "sucesso");
+        }
+        resetarFormProgresso();
+        await carregarTodosOsDados();
+    } catch (erro) {
+        exibirMensagem(erro.message, "erro");
+    }
+});
+
+// --------------------------------------------------------------------------
+// 3. QUESTIONÁRIO SENSORIAL (/questionario)
+// --------------------------------------------------------------------------
+function renderizarQuestionarios() {
+    const container = document.getElementById("lista-questionarios");
+    container.innerHTML = "";
+
+    if (estadoPainel.questionarios.length === 0) {
+        container.innerHTML = '<div class="estado-vazio">Nenhum questionário sensorial preenchido ainda.</div>';
+        return;
+    }
+
+    estadoPainel.questionarios.forEach((q) => {
+        const tags = [
+            q.nivel_suporte ? `<span class="badge-info">${escaparHtml(q.nivel_suporte)}</span>` : "",
+            q.fala ? '<span class="badge-info badge-verde">Fala</span>' : "",
+            q.escreve ? '<span class="badge-info badge-verde">Escreve</span>' : "",
+            q.sabe_ler ? '<span class="badge-info badge-verde">Sabe ler</span>' : "",
+            q.reativo ? '<span class="badge-info badge-coral">Reativo</span>' : ""
+        ].filter(Boolean).join("");
+
+        const card = criarElemento("div", "item-registro", `
+            <div class="item-registro-topo">
+                <div>
+                    <h3>${escaparHtml(q.nome)} (${q.idade} anos)</h3>
+                    <div class="badges-lista" style="margin: 0.35rem 0;">${tags}</div>
+                </div>
+                <div class="acoes-item">
+                    <button type="button" class="btn-acao-mini" data-editar-quest="${q.id}">
+                        <i data-lucide="pencil" aria-hidden="true"></i> Editar
+                    </button>
+                    <button type="button" class="btn-acao-mini excluir" data-deletar-quest="${q.id}">
+                        <i data-lucide="trash-2" aria-hidden="true"></i> Excluir
+                    </button>
+                </div>
+            </div>
+            ${q.preferencias ? `<p><strong>Preferências:</strong> ${escaparHtml(q.preferencias)}</p>` : ""}
+            ${q.hipersensibilidade ? `<p><strong>Hipersensibilidade:</strong> ${escaparHtml(q.hipersensibilidade)}</p>` : ""}
+            ${q.hiposensibilidade ? `<p><strong>Hiposensibilidade:</strong> ${escaparHtml(q.hiposensibilidade)}</p>` : ""}
+        `);
+        container.appendChild(card);
+    });
+
+    container.querySelectorAll("[data-editar-quest]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const q = estadoPainel.questionarios.find((item) => item.id === Number(btn.dataset.editarQuest));
+            if (!q) return;
+            document.getElementById("quest-id-edit").value = q.id;
+            document.getElementById("quest-nome").value = q.nome;
+            document.getElementById("quest-idade").value = q.idade;
+            document.getElementById("quest-nivel").value = q.nivel_suporte || "";
+            document.getElementById("quest-fala").checked = Boolean(q.fala);
+            document.getElementById("quest-escreve").checked = Boolean(q.escreve);
+            document.getElementById("quest-ler").checked = Boolean(q.sabe_ler);
+            document.getElementById("quest-reativo").checked = Boolean(q.reativo);
+            document.getElementById("quest-preferencias").value = q.preferencias || "";
+            document.getElementById("quest-hiper").value = q.hipersensibilidade || "";
+            document.getElementById("quest-hipo").value = q.hiposensibilidade || "";
+            document.getElementById("titulo-form-questionario").textContent = `Editando: ${q.nome}`;
+            document.getElementById("btn-cancelar-quest").style.display = "inline-flex";
+        });
+    });
+
+    container.querySelectorAll("[data-deletar-quest]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+            try {
+                await apiRequest(`/questionario/deletar/${btn.dataset.deletarQuest}`, { method: "DELETE" });
+                exibirMensagem("Questionário excluído.", "sucesso");
+                await carregarTodosOsDados();
+            } catch (erro) {
+                exibirMensagem(erro.message, "erro");
+            }
+        });
+    });
+}
+
+function resetarFormQuest() {
+    document.getElementById("form-questionario").reset();
+    document.getElementById("quest-id-edit").value = "";
+    document.getElementById("titulo-form-questionario").textContent = "Mapeamento Sensorial";
+    document.getElementById("btn-cancelar-quest").style.display = "none";
+}
+
+document.getElementById("btn-cancelar-quest")?.addEventListener("click", resetarFormQuest);
+
+document.getElementById("form-questionario")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const idEdit = document.getElementById("quest-id-edit").value;
+    const payload = {
+        nome: document.getElementById("quest-nome").value.trim(),
+        idade: Number(document.getElementById("quest-idade").value),
+        nivel_suporte: valorOuNull(document.getElementById("quest-nivel").value),
+        fala: document.getElementById("quest-fala").checked,
+        escreve: document.getElementById("quest-escreve").checked,
+        sabe_ler: document.getElementById("quest-ler").checked,
+        reativo: document.getElementById("quest-reativo").checked,
+        preferencias: valorOuNull(document.getElementById("quest-preferencias").value),
+        hipersensibilidade: valorOuNull(document.getElementById("quest-hiper").value),
+        hiposensibilidade: valorOuNull(document.getElementById("quest-hipo").value)
+    };
+
+    try {
+        if (idEdit) {
+            await apiRequest(`/questionario/atualizar/${idEdit}`, { method: "PUT", body: JSON.stringify(payload) });
+            exibirMensagem("Questionário atualizado com sucesso!", "sucesso");
+        } else {
+            await apiRequest("/questionario/", { method: "POST", body: JSON.stringify(payload) });
+            exibirMensagem("Questionário salvo com sucesso!", "sucesso");
+        }
+        resetarFormQuest();
+        await carregarTodosOsDados();
+    } catch (erro) {
+        exibirMensagem(erro.message, "erro");
+    }
+});
+
+// --------------------------------------------------------------------------
+// 4. RECOMPENSAS (/recompensa) E ATIVIDADES (/atividade)
+// --------------------------------------------------------------------------
+function renderizarRecompensas() {
+    const container = document.getElementById("lista-recompensas");
+    container.innerHTML = "";
+
+    if (estadoPainel.recompensas.length === 0) {
+        container.innerHTML = '<div class="estado-vazio">Nenhuma recompensa cadastrada ainda.</div>';
+        return;
+    }
+
+    estadoPainel.recompensas.forEach((r) => {
+        const card = criarElemento("div", "item-registro", `
+            <div class="item-registro-topo">
+                <div>
+                    <h3>${escaparHtml(r.nome)}</h3>
+                    <div class="badges-lista" style="margin-top: 0.35rem;">
+                        <span class="badge-info badge-ambar">${r.pontos} pts</span>
+                        ${r.crianca_id ? `<span class="badge-info">${escaparHtml(nomeCriancaPorId(r.crianca_id))}</span>` : '<span class="badge-info badge-verde">Geral</span>'}
+                    </div>
+                </div>
+                <div class="acoes-item">
+                    <button type="button" class="btn-acao-mini" data-editar-recompensa="${r.id}">
+                        <i data-lucide="pencil" aria-hidden="true"></i> Editar
+                    </button>
+                    <button type="button" class="btn-acao-mini excluir" data-deletar-recompensa="${r.id}">
+                        <i data-lucide="trash-2" aria-hidden="true"></i> Excluir
+                    </button>
+                </div>
+            </div>
+        `);
+        container.appendChild(card);
+    });
+
+    container.querySelectorAll("[data-editar-recompensa]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const r = estadoPainel.recompensas.find((item) => item.id === Number(btn.dataset.editarRecompensa));
+            if (!r) return;
+            document.getElementById("recompensa-id-edit").value = r.id;
+            document.getElementById("recompensa-nome").value = r.nome;
+            document.getElementById("recompensa-pontos").value = r.pontos;
+            document.getElementById("recompensa-crianca").value = r.crianca_id || "";
+            document.getElementById("titulo-form-recompensa").textContent = "Editando Recompensa";
+            document.getElementById("btn-cancelar-recompensa").style.display = "inline-flex";
+        });
+    });
+
+    container.querySelectorAll("[data-deletar-recompensa]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+            try {
+                await apiRequest(`/recompensa/deletar/${btn.dataset.deletarRecompensa}`, { method: "DELETE" });
+                exibirMensagem("Recompensa removida.", "sucesso");
+                await carregarTodosOsDados();
+            } catch (erro) {
+                exibirMensagem(erro.message, "erro");
+            }
+        });
+    });
+}
+
+function resetarFormRecompensa() {
+    document.getElementById("form-recompensa").reset();
+    document.getElementById("recompensa-id-edit").value = "";
+    document.getElementById("titulo-form-recompensa").textContent = "Nova Recompensa";
+    document.getElementById("btn-cancelar-recompensa").style.display = "none";
+}
+
+document.getElementById("btn-cancelar-recompensa")?.addEventListener("click", resetarFormRecompensa);
+
+document.getElementById("form-recompensa")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const idEdit = document.getElementById("recompensa-id-edit").value;
+    const criancaId = document.getElementById("recompensa-crianca").value;
+    const payload = {
+        nome: document.getElementById("recompensa-nome").value.trim(),
+        pontos: Number(document.getElementById("recompensa-pontos").value),
+        crianca_id: criancaId ? Number(criancaId) : null,
+        atividades_id: null
+    };
+
+    try {
+        if (idEdit) {
+            await apiRequest(`/recompensa/atualizar/${idEdit}`, { method: "PUT", body: JSON.stringify(payload) });
+            exibirMensagem("Recompensa atualizada!", "sucesso");
+        } else {
+            await apiRequest("/recompensa/", { method: "POST", body: JSON.stringify(payload) });
+            exibirMensagem("Recompensa cadastrada!", "sucesso");
+        }
+        resetarFormRecompensa();
+        await carregarTodosOsDados();
+    } catch (erro) {
+        exibirMensagem(erro.message, "erro");
+    }
+});
+
+function renderizarAtividades() {
+    const container = document.getElementById("lista-atividades");
+    container.innerHTML = "";
+
+    if (estadoPainel.atividades.length === 0) {
+        container.innerHTML = '<div class="estado-vazio">Nenhuma atividade cadastrada no servidor ainda.</div>';
+        return;
+    }
+
+    estadoPainel.atividades.forEach((a) => {
+        const card = criarElemento("div", "item-registro", `
+            <div class="item-registro-topo">
+                <div>
+                    <h3>${escaparHtml(a.nome)}</h3>
+                    <p>${escaparHtml(a.descricao)}</p>
+                    <div class="badges-lista" style="margin-top: 0.4rem;">
+                        <span class="badge-info">${escaparHtml(a.categoria)}</span>
+                        <span class="badge-info badge-verde">Nível ${a.nivel} • ${escaparHtml(a.dificuldade)}</span>
+                        <span class="badge-info badge-ambar">+${a.pontos} pts</span>
+                        <span class="badge-info badge-coral">${escaparHtml(nomeRecompensaPorId(a.recompensa_id))}</span>
+                    </div>
+                </div>
+                <div class="acoes-item">
+                    <button type="button" class="btn-acao-mini excluir" data-deletar-atividade="${a.id}">
+                        <i data-lucide="trash-2" aria-hidden="true"></i> Excluir
+                    </button>
+                </div>
+            </div>
+        `);
+        container.appendChild(card);
+    });
+
+    container.querySelectorAll("[data-deletar-atividade]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+            try {
+                await apiRequest(`/atividade/deletar/${btn.dataset.deletarAtividade}`, { method: "DELETE" });
+                exibirMensagem("Atividade excluída.", "sucesso");
+                await carregarTodosOsDados();
+            } catch (erro) {
+                exibirMensagem(erro.message, "erro");
+            }
+        });
+    });
+}
+
+document.getElementById("form-atividade")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const recompensaVal = document.getElementById("ativ-recompensa").value;
+    if (!recompensaVal) {
+        exibirMensagem("Cadastre uma recompensa ao lado antes de criar uma atividade.", "erro");
+        return;
+    }
+
+    const payload = {
+        nome: document.getElementById("ativ-nome").value.trim(),
+        descricao: document.getElementById("ativ-descricao").value.trim(),
+        tipo: document.getElementById("ativ-tipo").value,
+        categoria: document.getElementById("ativ-categoria").value.trim(),
+        dificuldade: document.getElementById("ativ-dificuldade").value,
+        nivel: Number(document.getElementById("ativ-nivel").value),
+        imagem: document.getElementById("ativ-imagem").value.trim(),
+        audio: document.getElementById("ativ-audio").value,
+        pontos: Number(document.getElementById("ativ-pontos").value),
+        recompensa_id: Number(recompensaVal)
+    };
+
+    try {
+        await apiRequest("/atividade/", { method: "POST", body: JSON.stringify(payload) });
+        exibirMensagem("Atividade cadastrada com sucesso!", "sucesso");
+        document.getElementById("form-atividade").reset();
+        document.getElementById("ativ-imagem").value = "images/Alegria.png";
+        await carregarTodosOsDados();
+    } catch (erro) {
+        exibirMensagem(erro.message, "erro");
+    }
+});
+
+// --------------------------------------------------------------------------
+// 5. SUPORTE ESCOLAR (/educacional)
+// --------------------------------------------------------------------------
+function renderizarEducacionais() {
+    const container = document.getElementById("lista-educacionais");
+    container.innerHTML = "";
+
+    if (estadoPainel.educacionais.length === 0) {
+        container.innerHTML = '<div class="estado-vazio">Nenhum educador ou escola vinculado ainda.</div>';
+        return;
+    }
+
+    estadoPainel.educacionais.forEach((ed) => {
+        const card = criarElemento("div", "item-registro", `
+            <div class="item-registro-topo">
+                <div>
+                    <h3>${escaparHtml(ed.nome)}</h3>
+                    <p>${escaparHtml(ed.escola || "Escola não informada")}${ed.nomeEscola ? " • " + escaparHtml(ed.nomeEscola) : ""}${ed.serie ? " • " + ed.serie + "º ano" : ""}</p>
+                    <div class="badges-lista" style="margin-top: 0.35rem;">
+                        <span class="badge-info badge-verde">${escaparHtml(nomeCriancaPorId(ed.crianca_id))}</span>
+                        <span class="badge-info">${escaparHtml(ed.email)}</span>
+                    </div>
+                </div>
+                <div class="acoes-item">
+                    <button type="button" class="btn-acao-mini" data-editar-educ="${ed.id}">
+                        <i data-lucide="pencil" aria-hidden="true"></i> Editar
+                    </button>
+                    <button type="button" class="btn-acao-mini excluir" data-deletar-educ="${ed.id}">
+                        <i data-lucide="trash-2" aria-hidden="true"></i> Excluir
+                    </button>
+                </div>
+            </div>
+        `);
+        container.appendChild(card);
+    });
+
+    container.querySelectorAll("[data-editar-educ]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const ed = estadoPainel.educacionais.find((item) => item.id === Number(btn.dataset.editarEduc));
+            if (!ed) return;
+            document.getElementById("educ-id-edit").value = ed.id;
+            document.getElementById("educ-nome").value = ed.nome;
+            document.getElementById("educ-crianca").value = ed.crianca_id;
+            document.getElementById("educ-escola").value = ed.escola || "";
+            document.getElementById("educ-nome-escola").value = ed.nomeEscola || "";
+            document.getElementById("educ-serie").value = ed.serie || "";
+            document.getElementById("educ-email").value = ed.email;
+            document.getElementById("educ-senha").value = ed.senha || "";
+            document.getElementById("titulo-form-educacional").textContent = `Editando: ${ed.nome}`;
+            document.getElementById("btn-cancelar-educ").style.display = "inline-flex";
+        });
+    });
+
+    container.querySelectorAll("[data-deletar-educ]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+            try {
+                await apiRequest(`/educacional/deletar/${btn.dataset.deletarEduc}`, { method: "DELETE" });
+                exibirMensagem("Vínculo educacional removido.", "sucesso");
+                await carregarTodosOsDados();
+            } catch (erro) {
+                exibirMensagem(erro.message, "erro");
+            }
+        });
+    });
+}
+
+function resetarFormEduc() {
+    document.getElementById("form-educacional").reset();
+    document.getElementById("educ-id-edit").value = "";
+    document.getElementById("titulo-form-educacional").textContent = "Vincular Educador / Escola";
+    document.getElementById("btn-cancelar-educ").style.display = "none";
+    atualizarSelects();
+}
+
+document.getElementById("btn-cancelar-educ")?.addEventListener("click", resetarFormEduc);
+
+document.getElementById("form-educacional")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const idEdit = document.getElementById("educ-id-edit").value;
+    const serieVal = document.getElementById("educ-serie").value;
+    const payload = {
+        nome: document.getElementById("educ-nome").value.trim(),
+        escola: valorOuNull(document.getElementById("educ-escola").value),
+        serie: serieVal ? Number(serieVal) : null,
+        email: document.getElementById("educ-email").value.trim(),
+        senha: document.getElementById("educ-senha").value,
+        nomeEscola: valorOuNull(document.getElementById("educ-nome-escola").value),
+        crianca_id: Number(document.getElementById("educ-crianca").value)
+    };
+
+    try {
+        if (idEdit) {
+            await apiRequest(`/educacional/atualizar/${idEdit}`, { method: "PUT", body: JSON.stringify(payload) });
+            exibirMensagem("Vínculo educacional atualizado!", "sucesso");
+        } else {
+            await apiRequest("/educacional/", { method: "POST", body: JSON.stringify(payload) });
+            exibirMensagem("Educador vinculado com sucesso!", "sucesso");
+        }
+        resetarFormEduc();
+        await carregarTodosOsDados();
+    } catch (erro) {
+        exibirMensagem(erro.message, "erro");
+    }
+});
+
+// --------------------------------------------------------------------------
+// 6. MINHA CONTA (/usuario)
+// --------------------------------------------------------------------------
+let senhaAtualConta = "";
+
+function preencherContaAtiva() {
+    const select = document.getElementById("conta-selecionar");
+    if (!select || estadoPainel.usuarios.length === 0) return;
+
+    const idAlvo = Number(select.value || estadoPainel.usuarioLogado?.id || estadoPainel.usuarios[0].id);
+    const usuario = estadoPainel.usuarios.find((u) => u.id === idAlvo) || estadoPainel.usuarios[0];
+    if (!usuario) return;
+
+    select.value = String(usuario.id);
+    senhaAtualConta = usuario.senha || "";
+    document.getElementById("conta-nome").value = usuario.nome || "";
+    document.getElementById("conta-email").value = usuario.email || "";
+    document.getElementById("conta-telefone").value = usuario.telefone || "";
+    document.getElementById("conta-idade").value = usuario.idade || "";
+    document.getElementById("conta-cpf").value = usuario.cpf || "";
+    document.getElementById("conta-cidade").value = usuario.cidade || "";
+    document.getElementById("conta-estado").value = usuario.estado || "";
+    document.getElementById("conta-cep").value = usuario.cep || "";
+    document.getElementById("conta-pais").value = usuario.pais || "Brasil";
+    document.getElementById("conta-senha").value = "";
+}
+
+document.getElementById("conta-selecionar")?.addEventListener("change", preencherContaAtiva);
+
+document.getElementById("form-conta-resp")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const idUsuario = document.getElementById("conta-selecionar").value;
+    if (!idUsuario) {
+        exibirMensagem("Nenhum usuário encontrado no sistema.", "erro");
+        return;
+    }
+
+    const novaSenha = document.getElementById("conta-senha").value.trim();
+    const idadeVal = document.getElementById("conta-idade").value;
+    const payload = {
+        nome: document.getElementById("conta-nome").value.trim(),
+        email: document.getElementById("conta-email").value.trim(),
+        senha: novaSenha || senhaAtualConta,
+        idade: idadeVal ? Number(idadeVal) : null,
+        cidade: valorOuNull(document.getElementById("conta-cidade").value),
+        estado: valorOuNull(document.getElementById("conta-estado").value),
+        pais: valorOuNull(document.getElementById("conta-pais").value),
+        cep: valorOuNull(document.getElementById("conta-cep").value),
+        telefone: valorOuNull(document.getElementById("conta-telefone").value),
+        cpf: valorOuNull(document.getElementById("conta-cpf").value)
+    };
+
+    try {
+        const atualizado = await apiRequest(`/usuario/atualizar/${idUsuario}`, {
+            method: "PUT",
+            body: JSON.stringify(payload)
+        });
+        if (estadoPainel.usuarioLogado && Number(idUsuario) === estadoPainel.usuarioLogado.id) {
+            estadoPainel.usuarioLogado = { id: atualizado.id, nome: atualizado.nome, email: atualizado.email };
+            localStorage.setItem("usuarioLogado", JSON.stringify(estadoPainel.usuarioLogado));
+        }
+        exibirMensagem("Dados da conta atualizados com sucesso!", "sucesso");
+        await carregarTodosOsDados();
+    } catch (erro) {
+        exibirMensagem(erro.message, "erro");
+    }
+});
+
+// --------------------------------------------------------------------------
+// AÇÕES DO TOPO E INICIALIZAÇÃO
+// --------------------------------------------------------------------------
+document.getElementById("btn-atualizar-tudo")?.addEventListener("click", carregarTodosOsDados);
+
+document.getElementById("btn-sair-resp")?.addEventListener("click", () => {
+    localStorage.removeItem("usuarioLogado");
+    window.location.href = "login.html";
+});
+
+carregarTodosOsDados();
+

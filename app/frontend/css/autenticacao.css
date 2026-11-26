@@ -1,0 +1,211 @@
+/* ==========================================================================
+   PROJETO NIC — AUTENTICAÇÃO (Base compartilhada de Login e Cadastro)
+   ========================================================================== */
+
+.pagina-autenticacao {
+    min-height: 100vh;
+    padding-bottom: 0;
+}
+
+.container-autenticacao {
+    padding: 1.5rem 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+}
+
+.painel-autenticacao {
+    width: 100%;
+}
+
+/* No celular, o painel lateral é ocultado para focar apenas no formulário */
+.painel-info-lateral {
+    display: none;
+}
+
+.card-formulario {
+    background-color: var(--cor-card);
+    border: 1px solid var(--cor-borda);
+    border-radius: 18px;
+    padding: 1.8rem 1.2rem;
+    width: 100%;
+    box-shadow: 0 5px 16px rgba(57, 89, 130, 0.07);
+}
+
+.topo-formulario {
+    text-align: center;
+    margin-bottom: 1.4rem;
+}
+
+.icone-form {
+    width: 56px;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: var(--cor-azul-claro);
+    color: var(--cor-primaria);
+    margin-bottom: 0.6rem;
+    filter: drop-shadow(0 2px 2px rgba(35, 55, 90, 0.12));
+}
+
+.icone-form svg {
+    width: 28px;
+    height: 28px;
+    stroke-width: 2.2;
+}
+
+.topo-formulario h2 {
+    font-size: 1.4rem;
+    color: var(--cor-primaria);
+}
+
+.topo-formulario p {
+    color: var(--cor-texto-suave);
+    font-size: 0.88rem;
+}
+
+.rodape-formulario {
+    text-align: center;
+    margin-top: 1.4rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--cor-borda);
+    font-size: 0.88rem;
+    color: var(--cor-texto-suave);
+}
+
+.rodape-formulario a {
+    color: var(--cor-primaria);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* --------------------------------------------------------------------------
+   TABLET (768px até 1024px)
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) and (max-width: 1024px) {
+    .painel-autenticacao {
+        max-width: 520px;
+        margin: 0 auto;
+    }
+
+    .card-formulario {
+        padding: 2.2rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   DESKTOP (acima de 1025px)
+   -------------------------------------------------------------------------- */
+@media (min-width: 1025px) {
+    .container-autenticacao {
+        padding: 3.5rem 1rem;
+        min-height: calc(100vh - 100px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .painel-autenticacao {
+        display: grid;
+        grid-template-columns: 0.95fr 1.05fr;
+        max-width: 950px;
+        width: 100%;
+        background-color: var(--cor-card);
+        border: 2px solid #d7e8f8;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 14px 34px rgba(57, 89, 130, 0.10);
+    }
+
+    .painel-info-lateral {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background: linear-gradient(145deg, #2589df 0%, #536bd8 55%, #e66caa 100%);
+        color: #ffffff;
+        padding: 3.5rem 3rem;
+    }
+
+    body.modo-conforto .painel-info-lateral {
+        background: linear-gradient(145deg, #416f86, #536b83);
+    }
+
+    .badge-acesso {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        font-size: 0.8rem;
+        font-weight: bold;
+        padding: 0.35rem 0.8rem;
+        border-radius: 20px;
+        margin-bottom: 1.2rem;
+        width: fit-content;
+    }
+
+    .painel-info-lateral h2 {
+        font-size: 1.75rem;
+        line-height: 1.3;
+        margin-bottom: 0.8rem;
+    }
+
+    .painel-info-lateral p {
+        font-size: 0.98rem;
+        color: #e2e8f0;
+        margin-bottom: 1.8rem;
+    }
+
+    .lista-vantagens {
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+    }
+
+    .item-vantagem {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.9rem;
+    }
+
+    .vantagem-icone {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        padding: 0.45rem;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+        filter: drop-shadow(0 2px 2px rgba(35, 55, 90, 0.12));
+    }
+
+    .vantagem-icone svg {
+        width: 22px;
+        height: 22px;
+        stroke-width: 2.2;
+    }
+
+    .item-vantagem strong {
+        display: block;
+        font-size: 0.95rem;
+        color: #ffffff;
+    }
+
+    .item-vantagem p {
+        font-size: 0.85rem;
+        color: #cbd5e1;
+        margin-bottom: 0;
+    }
+
+    .card-formulario {
+        max-width: 100%;
+        padding: 3.5rem 3rem;
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+    }
+}
+

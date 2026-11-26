@@ -1,21 +1,31 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quem está acessando? — Projeto NIC</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/selecao_perfil.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
+
 <body class="pagina-selecao-perfil">
 
     <!-- BARRA DE ACESSIBILIDADE RÁPIDA -->
     <div class="barra-acessibilidade">
         <div class="container container-acessibilidade">
-            <span class="acessibilidade-titulo">Acessibilidade:</span>
+            <span class="acessibilidade-titulo">
+                <i data-lucide="accessibility" aria-hidden="true"></i>
+                Acessibilidade:
+            </span>
             <div class="botoes-acessibilidade">
                 <button id="btn-diminuir-fonte" title="Diminuir texto">A-</button>
                 <button id="btn-aumentar-fonte" title="Aumentar texto">A+</button>
-                <button id="btn-modo-leitura" title="Modo Conforto">🌓 Modo Conforto</button>
+                <button id="btn-modo-leitura" title="Modo Conforto">
+                    <i data-lucide="sun-moon" aria-hidden="true"></i>
+                    Modo Conforto
+                </button>
             </div>
         </div>
     </div>
@@ -23,23 +33,29 @@
     <!-- CONTEÚDO PRINCIPAL -->
     <main class="container-selecao">
         <div class="topo-selecao">
-            <span class="tag-destaque">Acesso personalizado</span>
+            <span class="tag-destaque">
+                <i data-lucide="sparkles" aria-hidden="true"></i>
+                Acesso personalizado
+            </span>
             <h2>Quem está acessando hoje?</h2>
             <p>Selecione abaixo para entrar no ambiente ideal para você.</p>
         </div>
 
         <!-- GRADE DE ESCOLHA DE PERFIL -->
         <div class="grade-perfis">
-            
+
             <!-- OPÇÃO 1: ÁREA DA CRIANÇA -->
             <article class="card-perfil card-perfil-crianca">
                 <div class="ilustracao-perfil">
-                    <span class="icone-perfil">🎨</span>
+                    <span class="icone-perfil">
+                        <i data-lucide="palette" aria-hidden="true"></i>
+                    </span>
                 </div>
                 <div class="conteudo-perfil">
                     <span class="badge-perfil badge-crianca">Para a Criança</span>
                     <h3>Área de Atividades</h3>
-                    <p>Desafios visuais divididos por níveis, jogos de aprendizado e recompensas para comemorar cada conquista!</p>
+                    <p>Desafios visuais divididos por níveis, jogos de aprendizado e recompensas para comemorar cada
+                        conquista!</p>
                 </div>
                 <a href="atividades.html" class="btn btn-primario btn-perfil">Entrar para Brincar e Aprender</a>
             </article>
@@ -47,12 +63,15 @@
             <!-- OPÇÃO 2: ÁREA DO RESPONSÁVEL / EDUCADOR -->
             <article class="card-perfil card-perfil-responsavel">
                 <div class="ilustracao-perfil">
-                    <span class="icone-perfil">📋</span>
+                    <span class="icone-perfil">
+                        <i data-lucide="clipboard-list" aria-hidden="true"></i>
+                    </span>
                 </div>
                 <div class="conteudo-perfil">
                     <span class="badge-perfil badge-responsavel">Para Pais e Educadores</span>
                     <h3>Área do Responsável</h3>
-                    <p>Mapeamento de preferências e sensibilidades sensoriais, acompanhamento do progresso e suporte pedagógico.</p>
+                    <p>Mapeamento de preferências e sensibilidades sensoriais, acompanhamento do progresso e suporte
+                        pedagógico.</p>
                 </div>
                 <a href="painel_responsavel.html" class="btn btn-secundario btn-perfil">Acessar Painel de Gestão</a>
             </article>
@@ -64,6 +83,10 @@
         </div>
     </main>
 
+    <script>
+        lucide.createIcons();
+    </script>
     <script src="script.js"></script>
 </body>
+
 </html>
