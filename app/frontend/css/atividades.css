@@ -182,8 +182,53 @@ body.modo-conforto .btn-aba.ativa {
 }
 
 /* --------------------------------------------------------------------------
-   ABA 1: CARDS DE NÍVEL
+   ABA 1: CARDS DE NÍVEL E PROGRESSO
    -------------------------------------------------------------------------- */
+.painel-progresso-nivel {
+    background-color: var(--cor-card);
+    border: 2px solid var(--cor-borda);
+    border-radius: 16px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 12px rgba(57, 89, 130, 0.05);
+}
+
+.progresso-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+}
+
+.progresso-nivel-atual {
+    font-weight: 700;
+    color: var(--cor-primaria);
+    font-size: 1rem;
+}
+
+.progresso-meta {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--cor-texto-suave);
+}
+
+.barra-progresso-fundo {
+    width: 100%;
+    height: 12px;
+    background-color: #e6eef7;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.barra-progresso-preenchimento {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cor-azul), var(--cor-verde));
+    border-radius: 999px;
+    transition: width 0.4s ease;
+}
+
 .grade-niveis {
     display: flex;
     flex-direction: column;
@@ -269,6 +314,21 @@ body.modo-conforto .btn-aba.ativa {
     color: #c58c00;
 }
 
+.card-nivel:nth-child(6n + 4) .nivel-icone {
+    background: #dff8ec;
+    color: #16866f;
+}
+
+.card-nivel:nth-child(6n + 5) .nivel-icone {
+    background: #ffeedf;
+    color: #d66818;
+}
+
+.card-nivel:nth-child(6n) .nivel-icone {
+    background: #eee9ff;
+    color: #6b4cd4;
+}
+
 .nivel-badge {
     display: inline-block;
     color: #805b00;
@@ -312,13 +372,25 @@ body.modo-conforto .btn-aba.ativa {
     width: 100%;
 }
 
+.nivel-status-bloqueio {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #64748b;
+    background-color: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 0.45rem 0.7rem;
+    margin-bottom: 0.8rem;
+    text-align: center;
+}
+
 .nivel-bloqueado {
-    opacity: 0.55;
+    opacity: 0.65;
     border-style: dashed;
 }
 
 .nivel-bloqueado .btn-jogar {
-    background: #a0aec0;
+    background: #94a3b8;
     box-shadow: none;
     cursor: not-allowed;
 }
@@ -384,6 +456,11 @@ body.modo-conforto .btn-aba.ativa {
     object-fit: contain;
     display: block;
     border-radius: 10px;
+}
+
+.imagem-fallback-emoji {
+    font-size: 5.2rem;
+    line-height: 1;
 }
 
 .jogo-pergunta {
@@ -456,9 +533,118 @@ body.modo-conforto .btn-aba.ativa {
     font-size: 1rem;
 }
 
+.jogo-acoes {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: center;
+}
+
+.btn-proxima {
+    max-width: 300px;
+    width: 100%;
+}
+
 /* --------------------------------------------------------------------------
-   ABA 2: VÍDEOS
+   ABA 2: VÍDEOS & REPRODUTOR
    -------------------------------------------------------------------------- */
+.painel-video-player {
+    background: #ffffff;
+    border: 2px solid var(--cor-primaria);
+    border-radius: 18px;
+    padding: 1.2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.video-player-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.tag-video-assistindo {
+    display: inline-block;
+    background: #e0f2fe;
+    color: #0369a1;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    margin-bottom: 0.2rem;
+}
+
+.video-player-cabecalho h3 {
+    font-size: 1.25rem;
+    color: var(--cor-primaria);
+    margin: 0;
+}
+
+.btn-fechar-video {
+    background: #fee2e2;
+    border: 2px solid #fca5a5;
+    color: #991b1b;
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.btn-fechar-video:hover {
+    background: #fecaca;
+    transform: scale(1.02);
+}
+
+.video-iframe-wrapper {
+    position: relative;
+    padding-bottom: 56.25%; /* proporção 16:9 */
+    height: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    background-color: #0f172a;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.video-iframe-wrapper iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.video-player-rodape {
+    margin-top: 0.8rem;
+    text-align: right;
+}
+
+.link-video-externo {
+    font-size: 0.85rem;
+    color: var(--cor-primaria);
+    text-decoration: underline;
+    font-weight: 600;
+}
+
+.link-video-externo:hover {
+    color: var(--cor-primaria-hover);
+}
+
+body.modo-conforto .painel-video-player {
+    background: var(--cor-card);
+    border-color: var(--cor-borda);
+    box-shadow: none;
+}
+
+body.modo-conforto .tag-video-assistindo {
+    background: #e2ddd5;
+    color: #4a453e;
+}
+
 .grade-videos {
     display: flex;
     flex-direction: column;
@@ -477,15 +663,24 @@ body.modo-conforto .btn-aba.ativa {
 }
 
 .video-thumb {
-    min-height: 82px;
+    height: 170px;
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--cor-primaria);
-    padding: 1rem;
-    background: linear-gradient(135deg, #e2f2ff, #ffe2ef, #fff4c7);
+    padding: 0.5rem;
+    background-color: #ffffff;
     border-radius: 14px;
     border: 1px solid #e0cfe9;
+    overflow: hidden;
+}
+
+.video-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 10px;
 }
 
 .video-thumb svg {
@@ -572,6 +767,11 @@ body.modo-conforto .btn-aba.ativa {
     text-align: center;
 }
 
+.btn-reset-progresso {
+    width: 100%;
+    margin-top: 0.8rem;
+}
+
 /* --------------------------------------------------------------------------
    MODO CONFORTO (ÁREA DA CRIANÇA)
    -------------------------------------------------------------------------- */
@@ -579,10 +779,20 @@ body.modo-conforto .card-nivel,
 body.modo-conforto .grade-niveis .card-nivel,
 body.modo-conforto .card-video,
 body.modo-conforto .painel-jogo,
-body.modo-conforto .imagem-jogo {
+body.modo-conforto .imagem-jogo,
+body.modo-conforto .painel-progresso-nivel {
     background: var(--cor-card);
     border-color: var(--cor-borda);
     box-shadow: none;
+}
+
+body.modo-conforto .barra-progresso-preenchimento {
+    background: #7c968f;
+}
+
+body.modo-conforto .video-thumb {
+    background: #f7f4ee;
+    border-color: #ded2c9;
 }
 
 body.modo-conforto .grade-niveis .card-nivel {
@@ -601,11 +811,6 @@ body.modo-conforto .btn-opcao {
     border-color: #d9d0c2;
     border-bottom: 2px solid #d9d0c2;
     background: #fbf8f2;
-}
-
-body.modo-conforto .video-thumb {
-    background: #f1e9e5;
-    border-color: #ded2c9;
 }
 
 /* --------------------------------------------------------------------------

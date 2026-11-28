@@ -227,41 +227,311 @@ const bancoPerguntasCores = [
     }
 ];
 
-// Variável para controlar a pontuação
-let pontuacaoAtual = 0;
+// Nível 3: Sons e Animais
+const bancoPerguntasAnimais = [
+    {
+        imagem: "../images/Cachorro.png",
+        pergunta: "Qual animal late e faz 'Au Au'?",
+        opcoes: ["Gato", "Cachorro", "Pato", "Cavalo"],
+        correta: 1
+    },
+    {
+        imagem: "../images/Gato.png",
+        pergunta: "Quem faz 'Miau' e adora um carinho suave?",
+        opcoes: ["Gato", "Leão", "Passarinho", "Sapo"],
+        correta: 0
+    },
+    {
+        imagem: "../images/Peixe.png",
+        pergunta: "Qual animal vive na água e sabe nadar muito bem?",
+        opcoes: ["Coelho", "Cavalo", "Peixe", "Galo"],
+        correta: 2
+    },
+    {
+        imagem: "../images/Vaca.png",
+        pergunta: "Qual animal produz o leite e faz 'Muuu'?",
+        opcoes: ["Ovelha", "Girafa", "Elefante", "Vaca"],
+        correta: 3
+    }
+];
+
+// Nível 4: Letras e Alfabeto
+const bancoPerguntasAlfabeto = [
+    {
+        imagem: "../images/A.png",
+        pergunta: "Qual é a PRIMEIRA letra do nosso alfabeto?",
+        opcoes: ["Letra B", "Letra A", "Letra C", "Letra E"],
+        correta: 1
+    },
+    {
+        imagem: "../images/Bola.png",
+        pergunta: "A palavra 'BOLA' começa com qual letrinha?",
+        opcoes: ["Letra B", "Letra M", "Letra P", "Letra T"],
+        correta: 0
+    },
+    {
+        imagem: "../images/Casa.png",
+        pergunta: "A palavra 'CASA' começa com qual letrinha?",
+        opcoes: ["Letra F", "Letra L", "Letra C", "Letra S"],
+        correta: 2
+    },
+    {
+        imagem: "../images/B.png",
+        pergunta: "Qual letra vem logo depois da letra A no alfabeto?",
+        opcoes: ["Letra C", "Letra D", "Letra B", "Letra O"],
+        correta: 2
+    }
+];
+
+// Nível 5: Palavrinhas Mágicas
+const bancoPerguntasPalavras = [
+    {
+        imagem: "../images/Presente.png",
+        pergunta: "Quando alguém nos ajuda ou dá um presente, o que dizemos?",
+        opcoes: ["Tchau", "Obrigado(a)", "Não quero", "Desculpa"],
+        correta: 1
+    },
+    {
+        imagem: "../images/Respeito.png",
+        pergunta: "Quando precisamos pedir algo com carinho e respeito, falamos:",
+        opcoes: ["Por favor", "Me dá logo", "Agora", "Sai daqui"],
+        correta: 0
+    },
+    {
+        imagem: "../images/Desculpa.png",
+        pergunta: "Quando esbarramos em alguém sem querer, o que falamos?",
+        opcoes: ["De nada", "Oi", "Desculpe", "Parabéns"],
+        correta: 2
+    },
+    {
+        imagem: "../images/BomDia.png",
+        pergunta: "Ao acordar pela manhã e encontrar as pessoas, nós dizemos:",
+        opcoes: ["Boa noite!", "Até logo!", "Adeus!", "Bom dia!"],
+        correta: 3
+    }
+];
+
+// Nível 6: Números e Contagem
+const bancoPerguntasNumeros = [
+    {
+        imagem: "../images/Estrelas.png",
+        pergunta: "Quantas estrelinhas temos aqui?",
+        opcoes: ["2", "3", "4", "5"],
+        correta: 1
+    },
+    {
+        imagem: "../images/Dois.png",
+        pergunta: "Qual número vem logo depois do número 1?",
+        opcoes: ["0", "2", "3", "4"],
+        correta: 1
+    },
+    {
+        imagem: "../images/Mao.png",
+        pergunta: "Quantos dedinhos temos em UMA mão inteira?",
+        opcoes: ["4 dedinhos", "5 dedinhos", "6 dedinhos", "10 dedinhos"],
+        correta: 1
+    },
+    {
+        imagem: "../images/Coracoes.png",
+        pergunta: "Quantos coraçõezinhos temos aqui?",
+        opcoes: ["2 corações", "1 coração", "3 corações", "4 corações"],
+        correta: 0
+    }
+];
+
+// Nível 7: Minha Rotina Diária
+const bancoPerguntasRotina = [
+    {
+        imagem: "../images/Escova.png",
+        pergunta: "O que é muito importante fazer após as refeições para cuidar dos dentes?",
+        opcoes: ["Dormir sujo", "Escovar os dentes", "Pular na cama", "Gritar"],
+        correta: 1
+    },
+    {
+        imagem: "../images/Sabao.png",
+        pergunta: "O que devemos sempre lavar com água e sabão antes das refeições?",
+        opcoes: ["Os sapatos", "Os brinquedos", "As mãos", "A mochila"],
+        correta: 2
+    },
+    {
+        imagem: "../images/Lua.png",
+        pergunta: "Quando a noite chega e o céu fica escuro, é hora de:",
+        opcoes: ["Descansar e dormir", "Correr na rua", "Ligar o sol", "Comer doces"],
+        correta: 0
+    },
+    {
+        imagem: "../images/brincar.png",
+        pergunta: "Depois de brincar muito com os brinquedos, o que é legal fazer?",
+        opcoes: ["Jogar no chão", "Quebrar tudo", "Guardar e organizar", "Esconder"],
+        correta: 2
+    }
+];
+
+// Configuração progressiva dos níveis por pontuação
+const NIVEIS_CONFIG = [
+    { nivel: 1, tipo: "emocoes", pontosMinimos: 0, pontosAcerto: 10, titulo: "Reconhecendo Emoções", banco: bancoPerguntasEmocoes },
+    { nivel: 2, tipo: "cores", pontosMinimos: 20, pontosAcerto: 15, titulo: "Cores e Formas", banco: bancoPerguntasCores },
+    { nivel: 3, tipo: "animais", pontosMinimos: 50, pontosAcerto: 15, titulo: "Sons e Animais", banco: bancoPerguntasAnimais },
+    { nivel: 4, tipo: "alfabeto", pontosMinimos: 80, pontosAcerto: 20, titulo: "Letras e Alfabeto", banco: bancoPerguntasAlfabeto },
+    { nivel: 5, tipo: "palavras", pontosMinimos: 120, pontosAcerto: 20, titulo: "Palavrinhas Mágicas", banco: bancoPerguntasPalavras },
+    { nivel: 6, tipo: "numeros", pontosMinimos: 160, pontosAcerto: 20, titulo: "Números e Contagem", banco: bancoPerguntasNumeros },
+    { nivel: 7, tipo: "rotina", pontosMinimos: 200, pontosAcerto: 25, titulo: "Minha Rotina Diária", banco: bancoPerguntasRotina }
+];
+
+// Recupera pontuação salva localmente no navegador
+let pontuacaoAtual = parseInt(localStorage.getItem("pontuacaoCrianca") || "0", 10);
+if (isNaN(pontuacaoAtual) || pontuacaoAtual < 0) {
+    pontuacaoAtual = 0;
+}
+
+let atividadeAtualTipo = null;
+const ultimoIndicePorTipo = {};
+
+// Retorna o objeto do nível correspondente à pontuação atual
+function obterNivelPorPontos(pontos) {
+    let nivelEncontrado = NIVEIS_CONFIG[0];
+    for (const item of NIVEIS_CONFIG) {
+        if (pontos >= item.pontosMinimos) {
+            nivelEncontrado = item;
+        }
+    }
+    return nivelEncontrado;
+}
+
+// Atualiza cabeçalho, barra de progresso e bloqueio/desbloqueio dos cards
+function atualizarSistemaNiveis() {
+    const infoNivel = obterNivelPorPontos(pontuacaoAtual);
+    const nivelAtual = infoNivel.nivel;
+    const proximoNivel = NIVEIS_CONFIG.find((n) => n.nivel === nivelAtual + 1);
+
+    // Atualiza placar e nível no cabeçalho
+    const pontosExibidos = document.getElementById("pontos-exibidos");
+    const nivelExibido = document.getElementById("nivel-exibido");
+    if (pontosExibidos) pontosExibidos.textContent = pontuacaoAtual;
+    if (nivelExibido) nivelExibido.textContent = "Nível " + nivelAtual;
+
+    // Atualiza barra de progresso
+    const progressoNivelAtual = document.getElementById("progresso-nivel-atual");
+    const progressoMeta = document.getElementById("progresso-meta");
+    const barraPreenchimento = document.getElementById("barra-progresso-preenchimento");
+
+    if (progressoNivelAtual) {
+        progressoNivelAtual.textContent = "Nível " + nivelAtual + " (" + pontuacaoAtual + " pts)";
+    }
+
+    if (proximoNivel) {
+        const faltam = proximoNivel.pontosMinimos - pontuacaoAtual;
+        const baseNivel = infoNivel.pontosMinimos;
+        const faixa = proximoNivel.pontosMinimos - baseNivel;
+        const porcentagem = Math.min(100, Math.max(0, Math.round(((pontuacaoAtual - baseNivel) / faixa) * 100)));
+
+        if (progressoMeta) {
+            progressoMeta.textContent = "Faltam " + faltam + " pts para o Nível " + proximoNivel.nivel;
+        }
+        if (barraPreenchimento) {
+            barraPreenchimento.style.width = porcentagem + "%";
+        }
+    } else {
+        if (progressoMeta) {
+            progressoMeta.textContent = "Todos os níveis desbloqueados! 🏆";
+        }
+        if (barraPreenchimento) {
+            barraPreenchimento.style.width = "100%";
+        }
+    }
+
+    // Atualiza cada card de atividade conforme o nível da criança
+    const cardsNivel = document.querySelectorAll(".card-nivel[data-nivel]");
+    cardsNivel.forEach((card) => {
+        const nivelCard = parseInt(card.dataset.nivel, 10);
+        const configCard = NIVEIS_CONFIG.find((n) => n.nivel === nivelCard);
+        const btnJogar = card.querySelector(".btn-jogar");
+        const statusBloqueio = card.querySelector(".nivel-status-bloqueio");
+
+        if (nivelAtual >= nivelCard) {
+            card.classList.remove("nivel-bloqueado");
+            if (statusBloqueio) {
+                statusBloqueio.style.display = "none";
+            }
+            if (btnJogar) {
+                btnJogar.disabled = false;
+                btnJogar.textContent = "Jogar Agora";
+            }
+        } else {
+            card.classList.add("nivel-bloqueado");
+            if (statusBloqueio && configCard) {
+                statusBloqueio.textContent = "🔒 Desbloqueia no Nível " + configCard.nivel + " (" + configCard.pontosMinimos + " pts)";
+                statusBloqueio.style.display = "block";
+            }
+            if (btnJogar) {
+                btnJogar.disabled = true;
+                btnJogar.textContent = "🔒 Bloqueado";
+            }
+        }
+    });
+}
+
+// Inicializa o estado dos níveis assim que a página carrega
+if (document.querySelector(".pagina-crianca")) {
+    atualizarSistemaNiveis();
+}
 
 function iniciarAtividade(tipo) {
+    const configAtividade = NIVEIS_CONFIG.find((n) => n.tipo === tipo);
+    if (!configAtividade) return;
+
+    // Impede iniciar atividades de nível superior ao nível atual da criança
+    const nivelAtual = obterNivelPorPontos(pontuacaoAtual).nivel;
+    if (nivelAtual < configAtividade.nivel) {
+        return;
+    }
+
+    atividadeAtualTipo = tipo;
+
     const painel = document.getElementById("painel-jogo");
     const titulo = document.getElementById("jogo-titulo");
     const imagemEl = document.getElementById("imagem-jogo");
     const perguntaEl = document.getElementById("jogo-pergunta");
     const opcoesEl = document.getElementById("jogo-opcoes");
     const feedbackEl = document.getElementById("jogo-feedback");
+    const acoesEl = document.getElementById("jogo-acoes");
 
-    // Escolhe o banco de perguntas com base no tipo
-    let banco;
-    if (tipo === "emocoes") {
-        banco = bancoPerguntasEmocoes;
-        titulo.textContent = "Reconhecendo Emoções";
-    } else if (tipo === "cores") {
-        banco = bancoPerguntasCores;
-        titulo.textContent = "Cores e Formas";
-    } else {
-        return;
+    const banco = configAtividade.banco;
+    titulo.textContent = "Nível " + configAtividade.nivel + ": " + configAtividade.titulo;
+
+    // Sorteia uma pergunta evitando repetir a última pergunta seguida
+    let indice = Math.floor(Math.random() * banco.length);
+    if (banco.length > 1 && indice === ultimoIndicePorTipo[tipo]) {
+        indice = (indice + 1) % banco.length;
     }
-
-    // Sorteia uma pergunta aleatória do banco
-    const indice = Math.floor(Math.random() * banco.length);
+    ultimoIndicePorTipo[tipo] = indice;
     const questao = banco[indice];
 
-    // Exibe a imagem da pergunta acima do enunciado
+    // Exibe a imagem da pergunta acima do enunciado (com reserva caso o arquivo ainda não exista)
     if (imagemEl) {
         imagemEl.innerHTML = "";
         if (questao.imagem) {
             const img = document.createElement("img");
             img.src = questao.imagem;
             img.alt = "Imagem ilustrativa da atividade";
+            img.onerror = () => {
+                imagemEl.innerHTML = "";
+                if (questao.fallbackEmoji) {
+                    const span = document.createElement("span");
+                    span.className = "imagem-fallback-emoji";
+                    span.textContent = questao.fallbackEmoji;
+                    imagemEl.appendChild(span);
+                } else {
+                    imagemEl.style.display = "none";
+                }
+            };
             imagemEl.appendChild(img);
+            imagemEl.style.display = "flex";
+        } else if (questao.fallbackEmoji) {
+            const span = document.createElement("span");
+            span.className = "imagem-fallback-emoji";
+            span.textContent = questao.fallbackEmoji;
+            imagemEl.appendChild(span);
             imagemEl.style.display = "flex";
         } else {
             imagemEl.style.display = "none";
@@ -271,9 +541,10 @@ function iniciarAtividade(tipo) {
     // Preenche a pergunta
     perguntaEl.textContent = questao.pergunta;
 
-    // Limpa as opções anteriores e o feedback
+    // Limpa as opções anteriores, feedback e botão de próxima pergunta
     opcoesEl.innerHTML = "";
     feedbackEl.style.display = "none";
+    if (acoesEl) acoesEl.style.display = "none";
 
     // Cria os botões de opção
     questao.opcoes.forEach((opcao, i) => {
@@ -294,6 +565,7 @@ function iniciarAtividade(tipo) {
 function verificarResposta(botaoClicado, escolha, correta, tipo) {
     const opcoesEl = document.getElementById("jogo-opcoes");
     const feedbackEl = document.getElementById("jogo-feedback");
+    const acoesEl = document.getElementById("jogo-acoes");
     const todosOsBotoes = opcoesEl.querySelectorAll(".btn-opcao");
 
     // Desabilita todos os botões para evitar cliques repetidos
@@ -303,17 +575,25 @@ function verificarResposta(botaoClicado, escolha, correta, tipo) {
         // ACERTOU!
         botaoClicado.classList.add("correta");
 
-        // Calcula pontos com base no tipo
-        const pontos = tipo === "emocoes" ? 10 : 15;
+        const nivelAntes = obterNivelPorPontos(pontuacaoAtual).nivel;
+        const configAtividade = NIVEIS_CONFIG.find((n) => n.tipo === tipo);
+        const pontos = configAtividade ? configAtividade.pontosAcerto : 10;
+
         pontuacaoAtual += pontos;
+        localStorage.setItem("pontuacaoCrianca", String(pontuacaoAtual));
 
-        // Atualiza o placar no cabeçalho
-        const pontosExibidos = document.getElementById("pontos-exibidos");
-        if (pontosExibidos) {
-            pontosExibidos.textContent = pontuacaoAtual;
+        // Atualiza o cabeçalho, barra de progresso e desbloqueio de cards
+        atualizarSistemaNiveis();
+
+        const nivelDepoisInfo = obterNivelPorPontos(pontuacaoAtual);
+        if (nivelDepoisInfo.nivel > nivelAntes) {
+            feedbackEl.textContent =
+                "Parabéns! Você acertou! +" + pontos + " pontos 🎉 " +
+                "Você subiu para o Nível " + nivelDepoisInfo.nivel +
+                " e desbloqueou: " + nivelDepoisInfo.titulo + "!";
+        } else {
+            feedbackEl.textContent = "Parabéns! Você acertou! +" + pontos + " pontos";
         }
-
-        feedbackEl.textContent = "Parabéns! Você acertou! +" + pontos + " pontos";
         feedbackEl.className = "jogo-feedback msg-sucesso";
     } else {
         // ERROU
@@ -326,6 +606,34 @@ function verificarResposta(botaoClicado, escolha, correta, tipo) {
     }
 
     feedbackEl.style.display = "block";
+    if (acoesEl) acoesEl.style.display = "flex";
+}
+
+const btnProximaPergunta = document.getElementById("btn-proxima-pergunta");
+if (btnProximaPergunta) {
+    btnProximaPergunta.addEventListener("click", () => {
+        if (atividadeAtualTipo) {
+            iniciarAtividade(atividadeAtualTipo);
+        }
+    });
+}
+
+const btnResetarProgresso = document.getElementById("btn-resetar-progresso");
+if (btnResetarProgresso) {
+    btnResetarProgresso.addEventListener("click", () => {
+        pontuacaoAtual = 0;
+        localStorage.setItem("pontuacaoCrianca", "0");
+        atualizarSistemaNiveis();
+        fecharAtividade();
+
+        const msgEl = document.getElementById("mensagem-perfil");
+        if (msgEl) {
+            msgEl.textContent = "Pontuação reiniciada! Você voltou para o Nível 1 (0 pontos).";
+            msgEl.className = "mensagem-alerta msg-sucesso";
+            msgEl.style.display = "block";
+            msgEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    });
 }
 
 function fecharAtividade() {
@@ -336,21 +644,78 @@ function fecharAtividade() {
 }
 
 // --------------------------------------------------------------------------
-// 7. VÍDEOS — Placeholder (mostra mensagem na tela)
+// 7. VÍDEOS EDUCATIVOS COM REPRODUTOR INTERATIVO
 // --------------------------------------------------------------------------
-function abrirVideo(nome) {
-    const msgEl = document.getElementById("mensagem-video");
-    if (!msgEl) return;
+const bancoVideos = {
+    relaxar: {
+        titulo: "Música para Relaxar",
+        id: "KyS3VZs5ERc",
+        urlEmbed: "https://www.youtube.com/embed/KyS3VZs5ERc?autoplay=1",
+        urlExterna: "https://www.youtube.com/watch?v=KyS3VZs5ERc"
+    },
+    animais: {
+        titulo: "Conhecendo os Animais",
+        id: "yFkpx-ICTPw",
+        urlEmbed: "https://www.youtube.com/embed/yFkpx-ICTPw?autoplay=1",
+        urlExterna: "https://www.youtube.com/watch?v=yFkpx-ICTPw"
+    },
+    cores: {
+        titulo: "Conhecendo as Cores",
+        id: "_Cz6-mjhiWo",
+        urlEmbed: "https://www.youtube.com/embed/_Cz6-mjhiWo?autoplay=1",
+        urlExterna: "https://www.youtube.com/watch?v=_Cz6-mjhiWo"
+    },
+    alfabeto: {
+        titulo: "Aprendendo o Alfabeto",
+        id: "0x44e4QS_z8",
+        urlEmbed: "https://www.youtube.com/embed/0x44e4QS_z8?autoplay=1",
+        urlExterna: "https://www.youtube.com/watch?v=0x44e4QS_z8"
+    },
+    palavras: {
+        titulo: "Aprendendo Palavrinhas",
+        id: "GweEsQzKs-g",
+        urlEmbed: "https://www.youtube.com/embed/GweEsQzKs-g?autoplay=1",
+        urlExterna: "https://www.youtube.com/watch?v=GweEsQzKs-g"
+    },
+    formas: {
+        titulo: "Aprendendo as Formas Geométricas",
+        id: "xT-Md-0e-p0",
+        urlEmbed: "https://www.youtube.com/embed/xT-Md-0e-p0?autoplay=1",
+        urlExterna: "https://www.youtube.com/watch?v=xT-Md-0e-p0"
+    }
+};
 
-    const nomes = {
-        relaxar: "Música para Relaxar",
-        cores: "Aprendendo as Cores",
-        animais: "Conhecendo os Animais"
-    };
+function abrirVideo(chave) {
+    const painelPlayer = document.getElementById("painel-video-player");
+    const tituloEl = document.getElementById("video-player-titulo");
+    const iframeEl = document.getElementById("video-iframe");
+    const linkExternoEl = document.getElementById("link-externo-video");
 
-    msgEl.textContent = "O vídeo \"" + (nomes[nome] || nome) + "\" será adicionado em breve! Fique ligado(a)!";
-    msgEl.style.display = "block";
-    msgEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    const video = bancoVideos[chave];
+    if (!video) return;
+
+    if (tituloEl) tituloEl.textContent = video.titulo;
+    if (iframeEl) iframeEl.src = video.urlEmbed;
+    if (linkExternoEl) linkExternoEl.href = video.urlExterna;
+
+    if (painelPlayer) {
+        painelPlayer.style.display = "block";
+        painelPlayer.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+}
+
+function fecharVideo() {
+    const painelPlayer = document.getElementById("painel-video-player");
+    const iframeEl = document.getElementById("video-iframe");
+
+    // Limpa a URL do iframe para pausar/interromper o áudio do vídeo
+    if (iframeEl) {
+        iframeEl.src = "";
+    }
+
+    if (painelPlayer) {
+        painelPlayer.style.display = "none";
+    }
 }
 
 // --------------------------------------------------------------------------

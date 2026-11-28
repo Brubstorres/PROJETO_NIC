@@ -37,7 +37,7 @@
                 <span class="avatar-crianca" id="avatar-exibido">🦊</span>
                 <div>
                     <strong class="nome-crianca" id="nome-exibido">Explorador(a)</strong>
-                    <span class="nivel-texto">Nível 1</span>
+                    <span class="nivel-texto" id="nivel-exibido">Nível 1</span>
                 </div>
             </div>
             <div class="placar-crianca">
@@ -74,14 +74,25 @@
         <div class="container">
             <h2 class="titulo-aba">Escolha uma atividade!</h2>
             <p class="subtitulo-aba">
-                Complete os desafios para ganhar pontos
+                Complete os desafios para ganhar pontos e desbloquear novos níveis
                 <i data-lucide="sparkles" aria-hidden="true"></i>
             </p>
 
+            <!-- BARRA DE PROGRESSO DO NÍVEL -->
+            <div class="painel-progresso-nivel" id="painel-progresso-nivel">
+                <div class="progresso-topo">
+                    <span class="progresso-nivel-atual" id="progresso-nivel-atual">Nível 1</span>
+                    <span class="progresso-meta" id="progresso-meta">Faltam 20 pts para o Nível 2</span>
+                </div>
+                <div class="barra-progresso-fundo">
+                    <div class="barra-progresso-preenchimento" id="barra-progresso-preenchimento" style="width: 0%;"></div>
+                </div>
+            </div>
+
             <div class="grade-niveis">
 
-                <!-- NÍVEL 1 -->
-                <article class="card-nivel">
+                <!-- NÍVEL 1: EMOÇÕES -->
+                <article class="card-nivel" data-nivel="1" data-tipo="emocoes">
                     <div class="nivel-topo">
                         <span class="nivel-icone">
                             <i data-lucide="heart" aria-hidden="true"></i>
@@ -94,13 +105,14 @@
                         <i data-lucide="trophy" aria-hidden="true"></i>
                         +10 pontos
                     </div>
+                    <div class="nivel-status-bloqueio" style="display: none;"></div>
                     <button class="btn btn-primario btn-jogar" onclick="iniciarAtividade('emocoes')">
                         Jogar Agora
                     </button>
                 </article>
 
-                <!-- NÍVEL 2 -->
-                <article class="card-nivel">
+                <!-- NÍVEL 2: CORES E FORMAS -->
+                <article class="card-nivel nivel-bloqueado" data-nivel="2" data-tipo="cores">
                     <div class="nivel-topo">
                         <span class="nivel-icone">
                             <i data-lucide="palette" aria-hidden="true"></i>
@@ -113,27 +125,109 @@
                         <i data-lucide="trophy" aria-hidden="true"></i>
                         +15 pontos
                     </div>
-                    <button class="btn btn-primario btn-jogar" onclick="iniciarAtividade('cores')">
-                        Jogar Agora
+                    <div class="nivel-status-bloqueio">🔒 Desbloqueia no Nível 2 (20 pts)</div>
+                    <button class="btn btn-primario btn-jogar" onclick="iniciarAtividade('cores')" disabled>
+                        🔒 Bloqueado
                     </button>
                 </article>
 
-                <!-- NÍVEL 3 (Bloqueado) -->
-                <article class="card-nivel nivel-bloqueado">
+                <!-- NÍVEL 3: SONS E ANIMAIS -->
+                <article class="card-nivel nivel-bloqueado" data-nivel="3" data-tipo="animais">
                     <div class="nivel-topo">
                         <span class="nivel-icone">
-                            <i data-lucide="clipboard-list" aria-hidden="true"></i>
+                            <i data-lucide="paw-print" aria-hidden="true"></i>
                         </span>
                         <span class="nivel-badge">Nível 3</span>
                     </div>
-                    <h3>Minha Rotina</h3>
-                    <p>Organize os passos da rotina diária na ordem correta.</p>
+                    <h3>Sons e Animais</h3>
+                    <p>Descubra qual animal faz cada som e suas características!</p>
+                    <div class="nivel-recompensa">
+                        <i data-lucide="trophy" aria-hidden="true"></i>
+                        +15 pontos
+                    </div>
+                    <div class="nivel-status-bloqueio">🔒 Desbloqueia no Nível 3 (50 pts)</div>
+                    <button class="btn btn-primario btn-jogar" onclick="iniciarAtividade('animais')" disabled>
+                        🔒 Bloqueado
+                    </button>
+                </article>
+
+                <!-- NÍVEL 4: LETRAS E ALFABETO -->
+                <article class="card-nivel nivel-bloqueado" data-nivel="4" data-tipo="alfabeto">
+                    <div class="nivel-topo">
+                        <span class="nivel-icone">
+                            <i data-lucide="type" aria-hidden="true"></i>
+                        </span>
+                        <span class="nivel-badge">Nível 4</span>
+                    </div>
+                    <h3>Letras e Alfabeto</h3>
+                    <p>Encontre a primeira letra dos nomes e objetos do dia a dia!</p>
                     <div class="nivel-recompensa">
                         <i data-lucide="trophy" aria-hidden="true"></i>
                         +20 pontos
                     </div>
-                    <button class="btn btn-primario btn-jogar" disabled>
-                        Em breve...
+                    <div class="nivel-status-bloqueio">🔒 Desbloqueia no Nível 4 (80 pts)</div>
+                    <button class="btn btn-primario btn-jogar" onclick="iniciarAtividade('alfabeto')" disabled>
+                        🔒 Bloqueado
+                    </button>
+                </article>
+
+                <!-- NÍVEL 5: PALAVRINHAS MÁGICAS -->
+                <article class="card-nivel nivel-bloqueado" data-nivel="5" data-tipo="palavras">
+                    <div class="nivel-topo">
+                        <span class="nivel-icone">
+                            <i data-lucide="sparkles" aria-hidden="true"></i>
+                        </span>
+                        <span class="nivel-badge">Nível 5</span>
+                    </div>
+                    <h3>Palavrinhas Mágicas</h3>
+                    <p>Aprenda expressões de gentileza, carinho e respeito!</p>
+                    <div class="nivel-recompensa">
+                        <i data-lucide="trophy" aria-hidden="true"></i>
+                        +20 pontos
+                    </div>
+                    <div class="nivel-status-bloqueio">🔒 Desbloqueia no Nível 5 (120 pts)</div>
+                    <button class="btn btn-primario btn-jogar" onclick="iniciarAtividade('palavras')" disabled>
+                        🔒 Bloqueado
+                    </button>
+                </article>
+
+                <!-- NÍVEL 6: NÚMEROS E CONTAGEM -->
+                <article class="card-nivel nivel-bloqueado" data-nivel="6" data-tipo="numeros">
+                    <div class="nivel-topo">
+                        <span class="nivel-icone">
+                            <i data-lucide="hash" aria-hidden="true"></i>
+                        </span>
+                        <span class="nivel-badge">Nível 6</span>
+                    </div>
+                    <h3>Números e Contagem</h3>
+                    <p>Conte elementos e estrelinhas de um jeito muito divertido!</p>
+                    <div class="nivel-recompensa">
+                        <i data-lucide="trophy" aria-hidden="true"></i>
+                        +20 pontos
+                    </div>
+                    <div class="nivel-status-bloqueio">🔒 Desbloqueia no Nível 6 (160 pts)</div>
+                    <button class="btn btn-primario btn-jogar" onclick="iniciarAtividade('numeros')" disabled>
+                        🔒 Bloqueado
+                    </button>
+                </article>
+
+                <!-- NÍVEL 7: MINHA ROTINA DIÁRIA -->
+                <article class="card-nivel nivel-bloqueado" data-nivel="7" data-tipo="rotina">
+                    <div class="nivel-topo">
+                        <span class="nivel-icone">
+                            <i data-lucide="sun" aria-hidden="true"></i>
+                        </span>
+                        <span class="nivel-badge">Nível 7</span>
+                    </div>
+                    <h3>Minha Rotina Diária</h3>
+                    <p>Organize momentos saudáveis: escovação, refeições e descanso!</p>
+                    <div class="nivel-recompensa">
+                        <i data-lucide="trophy" aria-hidden="true"></i>
+                        +25 pontos
+                    </div>
+                    <div class="nivel-status-bloqueio">🔒 Desbloqueia no Nível 7 (200 pts)</div>
+                    <button class="btn btn-primario btn-jogar" onclick="iniciarAtividade('rotina')" disabled>
+                        🔒 Bloqueado
                     </button>
                 </article>
 
@@ -152,6 +246,11 @@
                         <!-- Opções geradas pelo JavaScript -->
                     </div>
                     <div class="jogo-feedback" id="jogo-feedback" style="display: none;"></div>
+                    <div class="jogo-acoes" id="jogo-acoes" style="display: none;">
+                        <button type="button" class="btn btn-primario btn-proxima" id="btn-proxima-pergunta">
+                            Jogar Outra Pergunta →
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -169,53 +268,122 @@
                 <i data-lucide="sparkles" aria-hidden="true"></i>
             </p>
 
+            <!-- PAINEL DO REPRODUTOR DE VÍDEO (Aparece ao clicar em Assistir) -->
+            <div class="painel-video-player" id="painel-video-player" style="display: none;">
+                <div class="video-player-cabecalho">
+                    <div class="video-player-titulo-grupo">
+                        <span class="tag-video-assistindo">Assistindo agora</span>
+                        <h3 id="video-player-titulo">Título do Vídeo</h3>
+                    </div>
+                    <button class="btn-fechar-video" onclick="fecharVideo()" title="Fechar este vídeo">
+                        ✕ Fechar Vídeo
+                    </button>
+                </div>
+                <div class="video-iframe-wrapper">
+                    <iframe id="video-iframe" src="" title="Vídeo educativo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <div class="video-player-rodape">
+                    <a id="link-externo-video" href="#" target="_blank" rel="noopener noreferrer" class="link-video-externo">
+                        Caso o vídeo não carregue aqui, clique para abrir no YouTube ↗
+                    </a>
+                </div>
+            </div>
+
             <div class="grade-videos">
 
+                <!-- VÍDEO 1: MÚSICA PARA RELAXAR -->
                 <article class="card-video">
                     <div class="video-thumb">
-                        <i data-lucide="heart-handshake" aria-hidden="true"></i>
+                        <img src="../images/MundoBita.png" alt="Música para Relaxar — Mundo Bita">
                     </div>
                     <div class="video-info">
                         <h3>Música para Relaxar</h3>
-                        <p>Sons suaves que ajudam a se sentir calmo e tranquilo.</p>
+                        <p>Sons suaves e harmoniosos que ajudam a se sentir calmo e focado.</p>
                     </div>
                     <button class="btn btn-secundario btn-video" onclick="abrirVideo('relaxar')">
-                        <i data-lucide="rocket" aria-hidden="true"></i>
+                        <i data-lucide="play" aria-hidden="true"></i>
                         Assistir
                     </button>
                 </article>
 
+                <!-- VÍDEO 2: CONHECENDO OS ANIMAIS -->
                 <article class="card-video">
                     <div class="video-thumb">
-                        <i data-lucide="palette" aria-hidden="true"></i>
-                    </div>
-                    <div class="video-info">
-                        <h3>Aprendendo as Cores</h3>
-                        <p>Vídeo divertido para conhecer as cores do arco-íris!</p>
-                    </div>
-                    <button class="btn btn-secundario btn-video" onclick="abrirVideo('cores')">
-                        <i data-lucide="rocket" aria-hidden="true"></i>
-                        Assistir
-                    </button>
-                </article>
-
-                <article class="card-video">
-                    <div class="video-thumb">
-                        <i data-lucide="heart" aria-hidden="true"></i>
+                        <img src="../images/Animais.png" alt="Conhecendo os Animais">
                     </div>
                     <div class="video-info">
                         <h3>Conhecendo os Animais</h3>
-                        <p>Descubra os sons e nomes dos animais de um jeito legal!</p>
+                        <p>Descubra os bichinhos, seus sons e curiosidades do reino animal!</p>
                     </div>
                     <button class="btn btn-secundario btn-video" onclick="abrirVideo('animais')">
-                        <i data-lucide="rocket" aria-hidden="true"></i>
+                        <i data-lucide="play" aria-hidden="true"></i>
+                        Assistir
+                    </button>
+                </article>
+
+                <!-- VÍDEO 3: CONHECENDO AS CORES -->
+                <article class="card-video">
+                    <div class="video-thumb">
+                        <img src="../images/Cores.png" alt="Conhecendo as Cores">
+                    </div>
+                    <div class="video-info">
+                        <h3>Conhecendo as Cores</h3>
+                        <p>Vídeo interativo e lúdico para identificar cada uma das cores!</p>
+                    </div>
+                    <button class="btn btn-secundario btn-video" onclick="abrirVideo('cores')">
+                        <i data-lucide="play" aria-hidden="true"></i>
+                        Assistir
+                    </button>
+                </article>
+
+                <!-- VÍDEO 4: APRENDENDO O ALFABETO -->
+                <article class="card-video">
+                    <div class="video-thumb">
+                        <img src="../images/Alfabeto.png" alt="Aprendendo o Alfabeto">
+                    </div>
+                    <div class="video-info">
+                        <h3>Aprendendo o Alfabeto</h3>
+                        <p>Aprenda de A a Z cantando e reconhecendo os sons das letrinhas!</p>
+                    </div>
+                    <button class="btn btn-secundario btn-video" onclick="abrirVideo('alfabeto')">
+                        <i data-lucide="play" aria-hidden="true"></i>
+                        Assistir
+                    </button>
+                </article>
+
+                <!-- VÍDEO 5: APRENDENDO PALAVRINHAS -->
+                <article class="card-video">
+                    <div class="video-thumb">
+                        <img src="../images/Palavras.png" alt="Aprendendo Palavrinhas">
+                    </div>
+                    <div class="video-info">
+                        <h3>Aprendendo Palavrinhas</h3>
+                        <p>Palavrinhas carinhosas e frases úteis para se comunicar bem.</p>
+                    </div>
+                    <button class="btn btn-secundario btn-video" onclick="abrirVideo('palavras')">
+                        <i data-lucide="play" aria-hidden="true"></i>
+                        Assistir
+                    </button>
+                </article>
+
+                <!-- VÍDEO 6: FORMAS GEOMÉTRICAS -->
+                <article class="card-video">
+                    <div class="video-thumb">
+                        <img src="../images/Geometricas.png" alt="Formas Geométricas">
+                    </div>
+                    <div class="video-info">
+                        <h3>Formas Geométricas</h3>
+                        <p>Identifique círculos, quadrados, triângulos e retângulos com facilidade!</p>
+                    </div>
+                    <button class="btn btn-secundario btn-video" onclick="abrirVideo('formas')">
+                        <i data-lucide="play" aria-hidden="true"></i>
                         Assistir
                     </button>
                 </article>
 
             </div>
 
-            <!-- Mensagem que aparece ao clicar em assistir (placeholder) -->
+            <!-- Mensagem de fallback/aviso -->
             <div class="mensagem-video" id="mensagem-video" style="display: none;"></div>
 
         </div>
@@ -297,6 +465,9 @@
                 <div id="mensagem-perfil" class="mensagem-alerta" style="display: none;"></div>
 
                 <button type="submit" class="btn btn-primario">Salvar meu perfil</button>
+                <button type="button" id="btn-resetar-progresso" class="btn btn-secundario btn-reset-progresso">
+                    Reiniciar pontuação e níveis
+                </button>
 
             </form>
         </div>
