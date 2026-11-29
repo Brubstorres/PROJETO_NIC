@@ -4,43 +4,70 @@ from sqlalchemy.orm import Session
 from app.backend.database.database import get_db
 from app.backend.models.usuario import UsuarioModels
 from app.backend.schemas.usuario import UsuarioSchema, LoginSchema
+from app.backend.auth import (
+    gerar_hash_senha,
+    verificar_senha,
+    criar_token,
+    get_usuario_logado
+)
 
 usuario = APIRouter()
 
+
+def dados_publicos(u: UsuarioModels) -> dict:
+    """Dados do usuário que podem ser enviados ao navegador (SEM a senha)."""
+    return {
+        "id": u.id,
+        "nome": u.nome,
+        "email": u.email,
+        "idade": u.idade,
+        "cidade": u.cidade,
+        "estado": u.estado,
+        "pais": u.pais,
+        "cep": u.cep,
+        "telefone": u.telefone,
+        "cpf": u.cpf
+    }
+
+
 # --------------------------------------------------------
-# Criar usuário
+# Criar usuário (cadastro) - aberta, pois ainda não existe login
 @usuario.post("/")
 async def criar_usuario(
     dados: UsuarioSchema,
     db: Session = Depends(get_db)
 ):
-    # Verifica se o e-mail já está cadastrado
-    usuario_existente = db.query(UsuarioModels).filter(UsuarioModels.email == dados.email).first()
+    usuario_existente = db.query(UsuarioModels).filter(
+        UsuarioModels.email == dados.email
+    ).first()
     if usuario_existente:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Este e-mail já está cadastrado no sistema."
         )
 
-    novo_usuario = UsuarioModels(**dados.model_dump())
+    campos = dados.model_dump(exclude={"id"})
+    campos["senha"] = gerar_hash_senha(dados.senha)
+
+    novo_usuario = UsuarioModels(**campos)
     db.add(novo_usuario)
     db.commit()
     db.refresh(novo_usuario)
-    return novo_usuario
+    return dados_publicos(novo_usuario)
+
 
 # --------------------------------------------------------
-# Login de usuário
+# Login - aberta. Devolve o token (crachá)
 @usuario.post("/login")
 async def login_usuario(
     dados: LoginSchema,
     db: Session = Depends(get_db)
 ):
     usuario_encontrado = db.query(UsuarioModels).filter(
-        UsuarioModels.email == dados.email,
-        UsuarioModels.senha == dados.senha
+        UsuarioModels.email == dados.email
     ).first()
 
-    if not usuario_encontrado:
+    if not usuario_encontrado or not verificar_senha(dados.senha, usuario_encontrado.senha):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="E-mail ou senha incorretos."
@@ -48,6 +75,7 @@ async def login_usuario(
 
     return {
         "mensagem": "Login realizado com sucesso!",
+        "token": criar_token(usuario_encontrado.id),
         "usuario": {
             "id": usuario_encontrado.id,
             "nome": usuario_encontrado.nome,
@@ -55,75 +83,83 @@ async def login_usuario(
         }
     }
 
-# --------------------------------------------------------
-# Listar usuários
-@usuario.get("/listar")
-async def listar_usuarios(
-    db: Session = Depends(get_db)
-):
-    return db.query(UsuarioModels).all()
 
 # --------------------------------------------------------
-# Buscar usuário por ID
+# Listar usuários: agora devolve SÓ o usuário logado, sem senha.
+# (o painel continua funcionando sem mudar nada)
+@usuario.get("/listar")
+async def listar_usuarios(
+    usuario_logado: UsuarioModels = Depends(get_usuario_logado)
+):
+    return [dados_publicos(usuario_logado)]
+
+
+# --------------------------------------------------------
+# Buscar usuário por ID - só o próprio
 @usuario.get("/{id}")
 async def buscar_usuario(
     id: int,
-    db: Session = Depends(get_db)
+    usuario_logado: UsuarioModels = Depends(get_usuario_logado)
 ):
-    usuario_encontrado = db.query(UsuarioModels).filter(
-        UsuarioModels.id == id
-    ).first()
-
-    if not usuario_encontrado:
+    if id != usuario_logado.id:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Usuário com ID {id} não encontrado"
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Você só pode ver a sua própria conta."
         )
+    return dados_publicos(usuario_logado)
 
-    return usuario_encontrado
 
 # --------------------------------------------------------
-# Atualizar usuário
+# Atualizar usuário - só o próprio
 @usuario.put("/atualizar/{id}")
 async def atualizar_usuario(
     id: int,
     dados: UsuarioSchema,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    usuario_logado: UsuarioModels = Depends(get_usuario_logado)
 ):
-    usuario_atualizar = db.query(UsuarioModels).filter(
-        UsuarioModels.id == id
-    ).first()
-
-    if not usuario_atualizar:
+    if id != usuario_logado.id:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Usuário com ID {id} não encontrado"
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Você só pode alterar a sua própria conta."
         )
 
-    for key, value in dados.model_dump().items():
-        setattr(usuario_atualizar, key, value)
+    # Se trocou o e-mail, confirma que não é de outra pessoa
+    if dados.email != usuario_logado.email:
+        email_em_uso = db.query(UsuarioModels).filter(
+            UsuarioModels.email == dados.email
+        ).first()
+        if email_em_uso:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Este e-mail já está em uso."
+            )
+
+    for key, value in dados.model_dump(exclude={"id", "senha"}).items():
+        setattr(usuario_logado, key, value)
+
+    # Senha só muda se uma nova foi digitada
+    if dados.senha:
+        usuario_logado.senha = gerar_hash_senha(dados.senha)
 
     db.commit()
-    db.refresh(usuario_atualizar)
-    return usuario_atualizar
+    db.refresh(usuario_logado)
+    return dados_publicos(usuario_logado)
+
 
 # --------------------------------------------------------
-# Deletar usuário
+# Deletar usuário - só o próprio
 @usuario.delete("/deletar/{id}")
 async def deletar_usuario(
     id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    usuario_logado: UsuarioModels = Depends(get_usuario_logado)
 ):
-    usuario_deletar = db.query(UsuarioModels).filter(
-        UsuarioModels.id == id
-    ).first()
-
-    if not usuario_deletar:
+    if id != usuario_logado.id:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Usuário com ID {id} não encontrado"
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Você só pode excluir a sua própria conta."
         )
-
-    db.delete(usuario_deletar)
+    db.delete(usuario_logado)
     db.commit()
     return {"mensagem": "Usuário deletado com sucesso"}

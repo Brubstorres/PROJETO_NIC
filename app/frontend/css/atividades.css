@@ -639,7 +639,8 @@ body.modo-conforto .btn-aba.ativa {
 
 .video-iframe-wrapper {
     position: relative;
-    padding-bottom: 56.25%; /* proporção 16:9 */
+    padding-bottom: 56.25%;
+    /* proporção 16:9 */
     height: 0;
     overflow: hidden;
     border-radius: 12px;
@@ -935,4 +936,11 @@ body.modo-conforto .btn-opcao {
         max-width: 500px;
         margin: 0 auto;
     }
+}
+
+.seletor-crianca {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
 }

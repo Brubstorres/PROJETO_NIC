@@ -12,3 +12,7 @@ class CriancaSchema(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class AcertoSchema(BaseModel):
+    nivel: int

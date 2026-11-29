@@ -8,5 +8,4 @@ class RecompensaModels(Base):
     nome = Column(String, index=True)
     pontos = Column(Integer)
 
-    atividades_id = Column(Integer, ForeignKey("atividades.id"))
     crianca_id = Column(Integer, ForeignKey("criancas.id"))

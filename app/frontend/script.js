@@ -97,6 +97,7 @@ if (formLogin) {
             // Salva dados básicos do usuário autenticado para o painel do responsável
             if (dados && dados.usuario) {
                 localStorage.setItem("usuarioLogado", JSON.stringify(dados.usuario));
+                localStorage.setItem("token", dados.token);
             }
 
             // Exibe mensagem em verde na tela e redireciona para a escolha de perfil
@@ -402,9 +403,43 @@ const NIVEIS_CONFIG = [
 ];
 
 // Recupera pontuação salva localmente no navegador
-let pontuacaoAtual = parseInt(localStorage.getItem("pontuacaoCrianca") || "0", 10);
-if (isNaN(pontuacaoAtual) || pontuacaoAtual < 0) {
-    pontuacaoAtual = 0;
+// Os pontos e os níveis liberados agora vêm do servidor (banco de dados)
+const API_URL = "http://127.0.0.1:8000";
+
+let pontuacaoAtual = 0;
+let criancaAtivaId = null;
+let estadoCrianca = null;
+
+// Fala com o servidor enviando o "crachá" (token) do login
+async function chamarApi(caminho, opcoes = {}) {
+    const token = localStorage.getItem("token");
+    const resposta = await fetch(API_URL + caminho, {
+        ...opcoes,
+        headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: "Bearer " + token } : {}),
+            ...(opcoes.headers || {})
+        }
+    });
+
+    if (resposta.status === 401) {
+        localStorage.removeItem("token");
+        window.location.href = "login.html";
+        throw new Error("Sessão expirada.");
+    }
+
+    const dados = await resposta.json().catch(() => ({}));
+    if (!resposta.ok) {
+        throw new Error(dados.detail || "Erro na requisição.");
+    }
+    return dados;
+}
+
+// Pergunta ao servidor (já carregado) se o nível está liberado
+function nivelLiberado(numeroNivel) {
+    if (!estadoCrianca) return false;
+    const n = estadoCrianca.niveis.find((item) => item.nivel === numeroNivel);
+    return Boolean(n && n.liberado);
 }
 
 let atividadeAtualTipo = null;
@@ -424,7 +459,7 @@ function obterNivelPorPontos(pontos) {
 // Atualiza cabeçalho, barra de progresso e bloqueio/desbloqueio dos cards
 function atualizarSistemaNiveis() {
     const infoNivel = obterNivelPorPontos(pontuacaoAtual);
-    const nivelAtual = infoNivel.nivel;
+    const nivelAtual = estadoCrianca ? estadoCrianca.nivel_atual : infoNivel.nivel;
     const proximoNivel = NIVEIS_CONFIG.find((n) => n.nivel === nivelAtual + 1);
 
     // Atualiza placar e nível no cabeçalho
@@ -471,7 +506,7 @@ function atualizarSistemaNiveis() {
         const btnJogar = card.querySelector(".btn-jogar");
         const statusBloqueio = card.querySelector(".nivel-status-bloqueio");
 
-        if (nivelAtual >= nivelCard) {
+        if (nivelLiberado(nivelCard)) {
             card.classList.remove("nivel-bloqueado");
             if (statusBloqueio) {
                 statusBloqueio.style.display = "none";
@@ -494,18 +529,106 @@ function atualizarSistemaNiveis() {
     });
 }
 
-// Inicializa o estado dos níveis assim que a página carrega
+function mostrarAvisoCrianca(texto) {
+    const aviso = document.getElementById("aviso-crianca");
+    if (!aviso) return;
+    aviso.textContent = texto;
+    aviso.className = "mensagem-alerta msg-erro";
+    aviso.style.display = "block";
+}
+
+// Mostra um botão para cada criança do responsável (só quando há mais de uma)
+function mostrarSeletorCrianca(criancas) {
+    const caixa = document.getElementById("seletor-crianca");
+    if (!caixa) return;
+    caixa.innerHTML = "";
+
+    criancas.forEach((c) => {
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.className = "btn btn-secundario";
+        botao.dataset.criancaId = c.id;
+        botao.textContent = c.nome;
+        botao.addEventListener("click", async () => {
+            try {
+                await ativarCrianca(c.id);
+            } catch (erro) {
+                mostrarAvisoCrianca("Não foi possível carregar esta criança.");
+            }
+        });
+        caixa.appendChild(botao);
+    });
+
+    caixa.style.display = "flex";
+}
+
+// Carrega do servidor os pontos e os níveis liberados da criança escolhida
+async function ativarCrianca(id) {
+    estadoCrianca = await chamarApi("/crianca/" + id + "/estado");
+    criancaAtivaId = id;
+    pontuacaoAtual = estadoCrianca.pontos;
+    localStorage.setItem("criancaAtivaId", String(id));
+
+    const aviso = document.getElementById("aviso-crianca");
+    if (aviso) aviso.style.display = "none";
+
+    const nomeExibido = document.getElementById("nome-exibido");
+    if (nomeExibido) nomeExibido.textContent = estadoCrianca.crianca.nome;
+
+    const caixa = document.getElementById("seletor-crianca");
+    if (caixa) {
+        caixa.querySelectorAll("button").forEach((b) => {
+            const ativo = Number(b.dataset.criancaId) === id;
+            b.className = "btn " + (ativo ? "btn-primario" : "btn-secundario");
+        });
+    }
+
+    atualizarSistemaNiveis();
+    fecharAtividade();
+}
+
+async function carregarCriancaAtiva() {
+    try {
+        const criancas = await chamarApi("/crianca/");
+
+        if (criancas.length === 0) {
+            mostrarAvisoCrianca("Ainda não há nenhuma criança cadastrada. Peça ao responsável para cadastrar no painel.");
+            return;
+        }
+
+        if (criancas.length > 1) {
+            mostrarSeletorCrianca(criancas);
+        }
+
+        const idSalvo = Number(localStorage.getItem("criancaAtivaId"));
+        let escolhida = criancas.find((c) => c.id === idSalvo);
+        if (!escolhida && criancas.length === 1) {
+            escolhida = criancas[0];
+        }
+
+        if (!escolhida) {
+            mostrarAvisoCrianca("Escolha quem vai brincar agora.");
+            return;
+        }
+
+        await ativarCrianca(escolhida.id);
+    } catch (erro) {
+        mostrarAvisoCrianca("Não foi possível conectar ao servidor. Verifique se o backend está ligado.");
+    }
+}
+
+// Inicializa a página: começa tudo bloqueado e depois pergunta ao servidor
 if (document.querySelector(".pagina-crianca")) {
     atualizarSistemaNiveis();
+    carregarCriancaAtiva();
 }
 
 function iniciarAtividade(tipo) {
     const configAtividade = NIVEIS_CONFIG.find((n) => n.tipo === tipo);
     if (!configAtividade) return;
 
-    // Impede iniciar atividades de nível superior ao nível atual da criança
-    const nivelAtual = obterNivelPorPontos(pontuacaoAtual).nivel;
-    if (nivelAtual < configAtividade.nivel) {
+    // Impede iniciar atividades de níveis que o servidor não liberou
+    if (!nivelLiberado(configAtividade.nivel)) {
         return;
     }
 
@@ -585,7 +708,7 @@ function iniciarAtividade(tipo) {
     painel.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
-function verificarResposta(botaoClicado, escolha, correta, tipo) {
+async function verificarResposta(botaoClicado, escolha, correta, tipo) {
     const opcoesEl = document.getElementById("jogo-opcoes");
     const feedbackEl = document.getElementById("jogo-feedback");
     const acoesEl = document.getElementById("jogo-acoes");
@@ -595,29 +718,37 @@ function verificarResposta(botaoClicado, escolha, correta, tipo) {
     todosOsBotoes.forEach((b) => (b.style.pointerEvents = "none"));
 
     if (escolha === correta) {
-        // ACERTOU!
+        // ACERTOU! O servidor registra e decide quantos pontos valem
         botaoClicado.classList.add("correta");
 
-        const nivelAntes = obterNivelPorPontos(pontuacaoAtual).nivel;
+        const nivelAntes = estadoCrianca ? estadoCrianca.nivel_atual : 1;
         const configAtividade = NIVEIS_CONFIG.find((n) => n.tipo === tipo);
-        const pontos = configAtividade ? configAtividade.pontosAcerto : 10;
 
-        pontuacaoAtual += pontos;
-        localStorage.setItem("pontuacaoCrianca", String(pontuacaoAtual));
+        try {
+            const resposta = await chamarApi("/crianca/" + criancaAtivaId + "/acerto", {
+                method: "POST",
+                body: JSON.stringify({ nivel: configAtividade.nivel })
+            });
 
-        // Atualiza o cabeçalho, barra de progresso e desbloqueio de cards
-        atualizarSistemaNiveis();
+            estadoCrianca = resposta;
+            pontuacaoAtual = resposta.pontos;
+            atualizarSistemaNiveis();
 
-        const nivelDepoisInfo = obterNivelPorPontos(pontuacaoAtual);
-        if (nivelDepoisInfo.nivel > nivelAntes) {
-            feedbackEl.textContent =
-                "Parabéns! Você acertou! +" + pontos + " pontos 🎉 " +
-                "Você subiu para o Nível " + nivelDepoisInfo.nivel +
-                " e desbloqueou: " + nivelDepoisInfo.titulo + "!";
-        } else {
-            feedbackEl.textContent = "Parabéns! Você acertou! +" + pontos + " pontos";
+            const pontos = resposta.pontos_ganhos;
+            if (resposta.nivel_atual > nivelAntes) {
+                const nivelNovo = NIVEIS_CONFIG.find((n) => n.nivel === resposta.nivel_atual);
+                feedbackEl.textContent =
+                    "Parabéns! Você acertou! +" + pontos + " pontos 🎉 " +
+                    "Você subiu para o Nível " + resposta.nivel_atual +
+                    " e desbloqueou: " + (nivelNovo ? nivelNovo.titulo : "") + "!";
+            } else {
+                feedbackEl.textContent = "Parabéns! Você acertou! +" + pontos + " pontos";
+            }
+            feedbackEl.className = "jogo-feedback msg-sucesso";
+        } catch (erro) {
+            feedbackEl.textContent = "Você acertou! Mas não consegui salvar seus pontos agora. Avise o responsável.";
+            feedbackEl.className = "jogo-feedback msg-erro";
         }
-        feedbackEl.className = "jogo-feedback msg-sucesso";
     } else {
         // ERROU
         botaoClicado.classList.add("errada");
@@ -641,23 +772,6 @@ if (btnProximaPergunta) {
     });
 }
 
-const btnResetarProgresso = document.getElementById("btn-resetar-progresso");
-if (btnResetarProgresso) {
-    btnResetarProgresso.addEventListener("click", () => {
-        pontuacaoAtual = 0;
-        localStorage.setItem("pontuacaoCrianca", "0");
-        atualizarSistemaNiveis();
-        fecharAtividade();
-
-        const msgEl = document.getElementById("mensagem-perfil");
-        if (msgEl) {
-            msgEl.textContent = "Pontuação reiniciada! Você voltou para o Nível 1 (0 pontos).";
-            msgEl.className = "mensagem-alerta msg-sucesso";
-            msgEl.style.display = "block";
-            msgEl.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-    });
-}
 
 function fecharAtividade() {
     const painel = document.getElementById("painel-jogo");
@@ -818,4 +932,14 @@ if (radiosAvatar.length > 0) {
             }
         });
     });
+}
+// --------------------------------------------------------------------------
+// 10. PROTEÇÃO DE PÁGINAS: sem login, volta para a tela de login
+// --------------------------------------------------------------------------
+if (
+    (document.body.classList.contains("pagina-selecao-perfil") ||
+        document.body.classList.contains("pagina-crianca")) &&
+    !localStorage.getItem("token")
+) {
+    window.location.href = "login.html";
 }

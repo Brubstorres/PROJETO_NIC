@@ -42,7 +42,8 @@
             </div>
 
             <div class="acoes-cabecalho-resp">
-                <button type="button" id="btn-atualizar-tudo" class="btn-topo-resp" title="Recarregar dados do servidor">
+                <button type="button" id="btn-atualizar-tudo" class="btn-topo-resp"
+                    title="Recarregar dados do servidor">
                     <i data-lucide="refresh-cw" aria-hidden="true"></i>
                     Atualizar
                 </button>
@@ -170,11 +171,13 @@
                         <div class="linha-campos">
                             <div class="grupo-campo">
                                 <label for="crianca-nome">Nome da criança</label>
-                                <input type="text" id="crianca-nome" class="campo-texto" placeholder="Ex: Lucas Silva" required>
+                                <input type="text" id="crianca-nome" class="campo-texto" placeholder="Ex: Lucas Silva"
+                                    required>
                             </div>
                             <div class="grupo-campo">
                                 <label for="crianca-idade">Idade</label>
-                                <input type="number" id="crianca-idade" class="campo-texto" min="1" max="18" placeholder="Ex: 7" required>
+                                <input type="number" id="crianca-idade" class="campo-texto" min="1" max="18"
+                                    placeholder="Ex: 7" required>
                             </div>
                         </div>
 
@@ -189,7 +192,8 @@
                                 </select>
                             </div>
                             <div class="grupo-campo">
-                                <label for="crianca-nascimento">Data de nascimento <span class="opcional">(opcional)</span></label>
+                                <label for="crianca-nascimento">Data de nascimento <span
+                                        class="opcional">(opcional)</span></label>
                                 <input type="date" id="crianca-nascimento" class="campo-texto">
                             </div>
                         </div>
@@ -203,7 +207,8 @@
 
                         <div class="acoes-form">
                             <button type="submit" class="btn btn-resp-primario">Salvar Criança</button>
-                            <button type="button" id="btn-cancelar-crianca" class="btn btn-resp-secundario" style="display: none;">Cancelar Edição</button>
+                            <button type="button" id="btn-cancelar-crianca" class="btn btn-resp-secundario"
+                                style="display: none;">Cancelar Edição</button>
                         </div>
                     </form>
                 </article>
@@ -249,24 +254,28 @@
                                 </div>
                                 <div class="grupo-campo">
                                     <label for="progresso-atividades">Atividades realizadas</label>
-                                    <input type="number" id="progresso-atividades" class="campo-texto" min="0" value="0" required>
+                                    <input type="number" id="progresso-atividades" class="campo-texto" min="0" value="0"
+                                        required>
                                 </div>
                             </div>
 
                             <div class="linha-campos">
                                 <div class="grupo-campo">
                                     <label for="progresso-pontos">Total de pontos</label>
-                                    <input type="number" id="progresso-pontos" class="campo-texto" min="0" value="0" required>
+                                    <input type="number" id="progresso-pontos" class="campo-texto" min="0" value="0"
+                                        required>
                                 </div>
                                 <div class="grupo-campo">
                                     <label for="progresso-recompensas">Recompensas resgatadas</label>
-                                    <input type="number" id="progresso-recompensas" class="campo-texto" min="0" value="0" required>
+                                    <input type="number" id="progresso-recompensas" class="campo-texto" min="0"
+                                        value="0" required>
                                 </div>
                             </div>
 
                             <div class="acoes-form">
                                 <button type="submit" class="btn btn-resp-sucesso">Salvar Progresso</button>
-                                <button type="button" id="btn-cancelar-progresso" class="btn btn-resp-secundario" style="display: none;">Cancelar</button>
+                                <button type="button" id="btn-cancelar-progresso" class="btn btn-resp-secundario"
+                                    style="display: none;">Cancelar</button>
                             </div>
                         </form>
 
@@ -302,7 +311,8 @@
                         <div class="linha-campos tres-colunas">
                             <div class="grupo-campo">
                                 <label for="quest-nome">Nome</label>
-                                <input type="text" id="quest-nome" class="campo-texto" placeholder="Nome da criança" required>
+                                <input type="text" id="quest-nome" class="campo-texto" placeholder="Nome da criança"
+                                    required>
                             </div>
                             <div class="grupo-campo">
                                 <label for="quest-idade">Idade</label>
@@ -331,23 +341,27 @@
 
                         <div class="grupo-campo">
                             <label for="quest-preferencias">Preferências e interesses</label>
-                            <textarea id="quest-preferencias" class="campo-texto campo-textarea" placeholder="Ex: música calma, dinossauros, cores azuis..."></textarea>
+                            <textarea id="quest-preferencias" class="campo-texto campo-textarea"
+                                placeholder="Ex: música calma, dinossauros, cores azuis..."></textarea>
                         </div>
 
                         <div class="linha-campos">
                             <div class="grupo-campo">
                                 <label for="quest-hiper">Hipersensibilidade</label>
-                                <textarea id="quest-hiper" class="campo-texto campo-textarea" placeholder="Sons altos, luz forte, texturas..."></textarea>
+                                <textarea id="quest-hiper" class="campo-texto campo-textarea"
+                                    placeholder="Sons altos, luz forte, texturas..."></textarea>
                             </div>
                             <div class="grupo-campo">
                                 <label for="quest-hipo">Hiposensibilidade</label>
-                                <textarea id="quest-hipo" class="campo-texto campo-textarea" placeholder="Busca movimento, pressão profunda..."></textarea>
+                                <textarea id="quest-hipo" class="campo-texto campo-textarea"
+                                    placeholder="Busca movimento, pressão profunda..."></textarea>
                             </div>
                         </div>
 
                         <div class="acoes-form">
                             <button type="submit" class="btn btn-resp-primario">Salvar Questionário</button>
-                            <button type="button" id="btn-cancelar-quest" class="btn btn-resp-secundario" style="display: none;">Cancelar</button>
+                            <button type="button" id="btn-cancelar-quest" class="btn btn-resp-secundario"
+                                style="display: none;">Cancelar</button>
                         </div>
                     </form>
                 </article>
@@ -395,11 +409,13 @@
                         <div class="linha-campos">
                             <div class="grupo-campo">
                                 <label for="recompensa-nome">Nome da recompensa</label>
-                                <input type="text" id="recompensa-nome" class="campo-texto" placeholder="Ex: 20 min de desenho favorito" required>
+                                <input type="text" id="recompensa-nome" class="campo-texto"
+                                    placeholder="Ex: 20 min de desenho favorito" required>
                             </div>
                             <div class="grupo-campo">
                                 <label for="recompensa-pontos">Pontos necessários</label>
-                                <input type="number" id="recompensa-pontos" class="campo-texto" min="1" value="20" required>
+                                <input type="number" id="recompensa-pontos" class="campo-texto" min="1" value="20"
+                                    required>
                             </div>
                         </div>
 
@@ -412,260 +428,188 @@
 
                         <div class="acoes-form">
                             <button type="submit" class="btn btn-resp-sucesso">Salvar Recompensa</button>
-                            <button type="button" id="btn-cancelar-recompensa" class="btn btn-resp-secundario" style="display: none;">Cancelar</button>
+                            <button type="button" id="btn-cancelar-recompensa" class="btn btn-resp-secundario"
+                                style="display: none;">Cancelar</button>
                         </div>
                     </form>
 
                     <div id="lista-recompensas" class="lista-registros" style="margin-top: 1.1rem;"></div>
                 </article>
 
-                <!-- ATIVIDADES PERSONALIZADAS -->
-                <article class="card-painel">
-                    <div class="card-painel-cabecalho">
-                        <div class="card-painel-titulo">
-                            <span class="icone-secao-resp tom-verde">
-                                <i data-lucide="puzzle" aria-hidden="true"></i>
-                            </span>
-                            <div>
-                                <h2>Atividades da Plataforma</h2>
-                                <p>Cadastre desafios ligados a uma recompensa.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <form id="form-atividade">
-                        <div class="linha-campos">
-                            <div class="grupo-campo">
-                                <label for="ativ-nome">Título da atividade</label>
-                                <input type="text" id="ativ-nome" class="campo-texto" placeholder="Ex: Emoções do dia" required>
-                            </div>
-                            <div class="grupo-campo">
-                                <label for="ativ-categoria">Categoria</label>
-                                <input type="text" id="ativ-categoria" class="campo-texto" placeholder="Ex: Emoções, Cores, Rotina" required>
-                            </div>
-                        </div>
-
-                        <div class="grupo-campo">
-                            <label for="ativ-descricao">Descrição</label>
-                            <input type="text" id="ativ-descricao" class="campo-texto" placeholder="Descreva o objetivo da atividade" required>
-                        </div>
-
-                        <div class="linha-campos tres-colunas">
-                            <div class="grupo-campo">
-                                <label for="ativ-tipo">Tipo</label>
-                                <select id="ativ-tipo" class="campo-texto" required>
-                                    <option value="Visual">Visual</option>
-                                    <option value="Auditiva">Auditiva</option>
-                                    <option value="Motora">Motora</option>
-                                </select>
-                            </div>
-                            <div class="grupo-campo">
-                                <label for="ativ-dificuldade">Dificuldade</label>
-                                <select id="ativ-dificuldade" class="campo-texto" required>
-                                    <option value="Fácil">Fácil</option>
-                                    <option value="Média">Média</option>
-                                    <option value="Desafiadora">Desafiadora</option>
-                                </select>
-                            </div>
-                            <div class="grupo-campo">
-                                <label for="ativ-nivel">Nível</label>
-                                <input type="number" id="ativ-nivel" class="campo-texto" min="1" value="1" required>
-                            </div>
-                        </div>
-
-                        <div class="linha-campos tres-colunas">
-                            <div class="grupo-campo">
-                                <label for="ativ-pontos">Pontos</label>
-                                <input type="number" id="ativ-pontos" class="campo-texto" min="5" value="10" required>
-                            </div>
-                            <div class="grupo-campo">
-                                <label for="ativ-imagem">Imagem</label>
-                                <input type="text" id="ativ-imagem" class="campo-texto" value="../images/Alegria.png" required>
-                            </div>
-                            <div class="grupo-campo">
-                                <label for="ativ-recompensa">Recompensa</label>
-                                <select id="ativ-recompensa" class="campo-texto" required>
-                                    <option value="">Cadastre uma recompensa antes</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <input type="hidden" id="ativ-audio" value="sem-audio">
-
-                        <button type="submit" class="btn btn-resp-primario">Cadastrar Atividade</button>
-                    </form>
-
-                    <div id="lista-atividades" class="lista-registros" style="margin-top: 1.1rem;"></div>
-                </article>
-
-            </div>
-        </section>
-
-        <!-- ================================================================
+                <!-- ================================================================
              ABA 4: SUPORTE ESCOLAR (/educacional)
              ================================================================ -->
-        <section class="conteudo-aba" id="aba-educacional" style="display: none;">
-            <div class="grade-painel duas-colunas">
+                <section class="conteudo-aba" id="aba-educacional" style="display: none;">
+                    <div class="grade-painel duas-colunas">
 
-                <article class="card-painel">
-                    <div class="card-painel-cabecalho">
-                        <div class="card-painel-titulo">
-                            <span class="icone-secao-resp">
-                                <i data-lucide="graduation-cap" aria-hidden="true"></i>
-                            </span>
-                            <div>
-                                <h2 id="titulo-form-educacional">Vincular Educador / Escola</h2>
-                                <p>Integre a equipe pedagógica ao acompanhamento.</p>
+                        <article class="card-painel">
+                            <div class="card-painel-cabecalho">
+                                <div class="card-painel-titulo">
+                                    <span class="icone-secao-resp">
+                                        <i data-lucide="graduation-cap" aria-hidden="true"></i>
+                                    </span>
+                                    <div>
+                                        <h2 id="titulo-form-educacional">Vincular Educador / Escola</h2>
+                                        <p>Integre a equipe pedagógica ao acompanhamento.</p>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
+
+                            <form id="form-educacional">
+                                <input type="hidden" id="educ-id-edit">
+
+                                <div class="linha-campos">
+                                    <div class="grupo-campo">
+                                        <label for="educ-nome">Nome do educador</label>
+                                        <input type="text" id="educ-nome" class="campo-texto"
+                                            placeholder="Ex: Prof. Mariana" required>
+                                    </div>
+                                    <div class="grupo-campo">
+                                        <label for="educ-crianca">Criança acompanhada</label>
+                                        <select id="educ-crianca" class="campo-texto" required>
+                                            <option value="">Selecione uma criança...</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="linha-campos tres-colunas">
+                                    <div class="grupo-campo">
+                                        <label for="educ-escola">Escola / Unidade</label>
+                                        <input type="text" id="educ-escola" class="campo-texto"
+                                            placeholder="Ex: EMEF Central">
+                                    </div>
+                                    <div class="grupo-campo">
+                                        <label for="educ-nome-escola">Turma / Complemento</label>
+                                        <input type="text" id="educ-nome-escola" class="campo-texto"
+                                            placeholder="Ex: Sala de Recursos">
+                                    </div>
+                                    <div class="grupo-campo">
+                                        <label for="educ-serie">Ano / Série</label>
+                                        <input type="number" id="educ-serie" class="campo-texto" min="1" max="12"
+                                            placeholder="Ex: 2">
+                                    </div>
+                                </div>
+
+                                <div class="linha-campos">
+                                    <div class="grupo-campo">
+                                        <label for="educ-email">E-mail do educador</label>
+                                        <input type="email" id="educ-email" class="campo-texto"
+                                            placeholder="educador@escola.com" required>
+                                    </div>
+                                    <div class="grupo-campo">
+                                        <label for="educ-senha">Senha de acesso</label>
+                                        <input type="password" id="educ-senha" class="campo-texto" minlength="4"
+                                            placeholder="Mínimo 4 caracteres" required>
+                                    </div>
+                                </div>
+
+                                <div class="acoes-form">
+                                    <button type="submit" class="btn btn-resp-primario">Salvar Educador</button>
+                                    <button type="button" id="btn-cancelar-educ" class="btn btn-resp-secundario"
+                                        style="display: none;">Cancelar</button>
+                                </div>
+                            </form>
+                        </article>
+
+                        <article class="card-painel">
+                            <div class="card-painel-cabecalho">
+                                <div class="card-painel-titulo">
+                                    <span class="icone-secao-resp tom-verde">
+                                        <i data-lucide="school" aria-hidden="true"></i>
+                                    </span>
+                                    <div>
+                                        <h2>Equipe Educacional Vinculada</h2>
+                                        <p>Educadores e escolas conectados às crianças.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="lista-educacionais" class="lista-registros"></div>
+                        </article>
+
                     </div>
+                </section>
 
-                    <form id="form-educacional">
-                        <input type="hidden" id="educ-id-edit">
-
-                        <div class="linha-campos">
-                            <div class="grupo-campo">
-                                <label for="educ-nome">Nome do educador</label>
-                                <input type="text" id="educ-nome" class="campo-texto" placeholder="Ex: Prof. Mariana" required>
-                            </div>
-                            <div class="grupo-campo">
-                                <label for="educ-crianca">Criança acompanhada</label>
-                                <select id="educ-crianca" class="campo-texto" required>
-                                    <option value="">Selecione uma criança...</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="linha-campos tres-colunas">
-                            <div class="grupo-campo">
-                                <label for="educ-escola">Escola / Unidade</label>
-                                <input type="text" id="educ-escola" class="campo-texto" placeholder="Ex: EMEF Central">
-                            </div>
-                            <div class="grupo-campo">
-                                <label for="educ-nome-escola">Turma / Complemento</label>
-                                <input type="text" id="educ-nome-escola" class="campo-texto" placeholder="Ex: Sala de Recursos">
-                            </div>
-                            <div class="grupo-campo">
-                                <label for="educ-serie">Ano / Série</label>
-                                <input type="number" id="educ-serie" class="campo-texto" min="1" max="12" placeholder="Ex: 2">
-                            </div>
-                        </div>
-
-                        <div class="linha-campos">
-                            <div class="grupo-campo">
-                                <label for="educ-email">E-mail do educador</label>
-                                <input type="email" id="educ-email" class="campo-texto" placeholder="educador@escola.com" required>
-                            </div>
-                            <div class="grupo-campo">
-                                <label for="educ-senha">Senha de acesso</label>
-                                <input type="password" id="educ-senha" class="campo-texto" minlength="4" placeholder="Mínimo 4 caracteres" required>
-                            </div>
-                        </div>
-
-                        <div class="acoes-form">
-                            <button type="submit" class="btn btn-resp-primario">Salvar Educador</button>
-                            <button type="button" id="btn-cancelar-educ" class="btn btn-resp-secundario" style="display: none;">Cancelar</button>
-                        </div>
-                    </form>
-                </article>
-
-                <article class="card-painel">
-                    <div class="card-painel-cabecalho">
-                        <div class="card-painel-titulo">
-                            <span class="icone-secao-resp tom-verde">
-                                <i data-lucide="school" aria-hidden="true"></i>
-                            </span>
-                            <div>
-                                <h2>Equipe Educacional Vinculada</h2>
-                                <p>Educadores e escolas conectados às crianças.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="lista-educacionais" class="lista-registros"></div>
-                </article>
-
-            </div>
-        </section>
-
-        <!-- ================================================================
+                <!-- ================================================================
              ABA 5: MINHA CONTA (/usuario)
              ================================================================ -->
-        <section class="conteudo-aba" id="aba-conta" style="display: none;">
-            <article class="card-painel" style="max-width: 780px; margin: 0 auto;">
-                <div class="card-painel-cabecalho">
-                    <div class="card-painel-titulo">
-                        <span class="icone-secao-resp">
-                            <i data-lucide="user-cog" aria-hidden="true"></i>
-                        </span>
-                        <div>
-                            <h2>Dados do Responsável</h2>
-                            <p>Atualize suas informações cadastrais no Projeto NIC.</p>
+                <section class="conteudo-aba" id="aba-conta" style="display: none;">
+                    <article class="card-painel" style="max-width: 780px; margin: 0 auto;">
+                        <div class="card-painel-cabecalho">
+                            <div class="card-painel-titulo">
+                                <span class="icone-secao-resp">
+                                    <i data-lucide="user-cog" aria-hidden="true"></i>
+                                </span>
+                                <div>
+                                    <h2>Dados do Responsável</h2>
+                                    <p>Atualize suas informações cadastrais no Projeto NIC.</p>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                </div>
 
-                <form id="form-conta-resp">
-                    <div class="grupo-campo">
-                        <label for="conta-selecionar">Selecionar conta ativa</label>
-                        <select id="conta-selecionar" class="campo-texto"></select>
-                    </div>
+                        <form id="form-conta-resp">
+                            <div class="grupo-campo">
+                                <label for="conta-selecionar">Selecionar conta ativa</label>
+                                <select id="conta-selecionar" class="campo-texto"></select>
+                            </div>
 
-                    <div class="linha-campos">
-                        <div class="grupo-campo">
-                            <label for="conta-nome">Nome completo</label>
-                            <input type="text" id="conta-nome" class="campo-texto" required>
-                        </div>
-                        <div class="grupo-campo">
-                            <label for="conta-email">E-mail</label>
-                            <input type="email" id="conta-email" class="campo-texto" required>
-                        </div>
-                    </div>
+                            <div class="linha-campos">
+                                <div class="grupo-campo">
+                                    <label for="conta-nome">Nome completo</label>
+                                    <input type="text" id="conta-nome" class="campo-texto" required>
+                                </div>
+                                <div class="grupo-campo">
+                                    <label for="conta-email">E-mail</label>
+                                    <input type="email" id="conta-email" class="campo-texto" required>
+                                </div>
+                            </div>
 
-                    <div class="linha-campos tres-colunas">
-                        <div class="grupo-campo">
-                            <label for="conta-telefone">Telefone</label>
-                            <input type="tel" id="conta-telefone" class="campo-texto">
-                        </div>
-                        <div class="grupo-campo">
-                            <label for="conta-idade">Idade</label>
-                            <input type="number" id="conta-idade" class="campo-texto" min="18" max="120">
-                        </div>
-                        <div class="grupo-campo">
-                            <label for="conta-cpf">CPF <span class="opcional">(opcional)</span></label>
-                            <input type="text" id="conta-cpf" class="campo-texto">
-                        </div>
-                    </div>
+                            <div class="linha-campos tres-colunas">
+                                <div class="grupo-campo">
+                                    <label for="conta-telefone">Telefone</label>
+                                    <input type="tel" id="conta-telefone" class="campo-texto">
+                                </div>
+                                <div class="grupo-campo">
+                                    <label for="conta-idade">Idade</label>
+                                    <input type="number" id="conta-idade" class="campo-texto" min="18" max="120">
+                                </div>
+                                <div class="grupo-campo">
+                                    <label for="conta-cpf">CPF <span class="opcional">(opcional)</span></label>
+                                    <input type="text" id="conta-cpf" class="campo-texto">
+                                </div>
+                            </div>
 
-                    <div class="linha-campos tres-colunas">
-                        <div class="grupo-campo">
-                            <label for="conta-cidade">Cidade</label>
-                            <input type="text" id="conta-cidade" class="campo-texto">
-                        </div>
-                        <div class="grupo-campo">
-                            <label for="conta-estado">Estado</label>
-                            <input type="text" id="conta-estado" class="campo-texto">
-                        </div>
-                        <div class="grupo-campo">
-                            <label for="conta-cep">CEP</label>
-                            <input type="text" id="conta-cep" class="campo-texto">
-                        </div>
-                    </div>
+                            <div class="linha-campos tres-colunas">
+                                <div class="grupo-campo">
+                                    <label for="conta-cidade">Cidade</label>
+                                    <input type="text" id="conta-cidade" class="campo-texto">
+                                </div>
+                                <div class="grupo-campo">
+                                    <label for="conta-estado">Estado</label>
+                                    <input type="text" id="conta-estado" class="campo-texto">
+                                </div>
+                                <div class="grupo-campo">
+                                    <label for="conta-cep">CEP</label>
+                                    <input type="text" id="conta-cep" class="campo-texto">
+                                </div>
+                            </div>
 
-                    <div class="linha-campos">
-                        <div class="grupo-campo">
-                            <label for="conta-pais">País</label>
-                            <input type="text" id="conta-pais" class="campo-texto" value="Brasil">
-                        </div>
-                        <div class="grupo-campo">
-                            <label for="conta-senha">Nova senha <span class="opcional">(deixe vazio para manter)</span></label>
-                            <input type="password" id="conta-senha" class="campo-texto" minlength="4" placeholder="••••••••">
-                        </div>
-                    </div>
+                            <div class="linha-campos">
+                                <div class="grupo-campo">
+                                    <label for="conta-pais">País</label>
+                                    <input type="text" id="conta-pais" class="campo-texto" value="Brasil">
+                                </div>
+                                <div class="grupo-campo">
+                                    <label for="conta-senha">Nova senha <span class="opcional">(deixe vazio para
+                                            manter)</span></label>
+                                    <input type="password" id="conta-senha" class="campo-texto" minlength="4"
+                                        placeholder="••••••••">
+                                </div>
+                            </div>
 
-                    <button type="submit" class="btn btn-resp-primario">Salvar Dados da Conta</button>
-                </form>
-            </article>
-        </section>
+                            <button type="submit" class="btn btn-resp-primario">Salvar Dados da Conta</button>
+                        </form>
+                    </article>
+                </section>
 
     </main>
 
@@ -677,4 +621,3 @@
 </body>
 
 </html>
-

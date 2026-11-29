@@ -13,7 +13,6 @@ const estadoPainel = {
     progressos: [],
     questionarios: [],
     recompensas: [],
-    atividades: [],
     educacionais: []
 };
 
@@ -21,12 +20,26 @@ const estadoPainel = {
 // UTILITÁRIOS DE REDE E INTERFACE
 // --------------------------------------------------------------------------
 async function apiRequest(caminho, opcoes = {}) {
+    const token = localStorage.getItem("token");
     const config = {
-        headers: { "Content-Type": "application/json", ...(opcoes.headers || {}) },
-        ...opcoes
+        ...opcoes,
+        headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(opcoes.headers || {})
+        }
     };
 
     const resposta = await fetch(`${API_BASE}${caminho}`, config);
+
+    // Login vencido ou ausente: volta para a tela de login
+    if (resposta.status === 401) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("usuarioLogado");
+        window.location.href = "login.html";
+        throw new Error("Sessão expirada. Faça login novamente.");
+    }
+
     const texto = await resposta.text();
     let dados = null;
     if (texto) {
@@ -125,7 +138,6 @@ async function carregarTodosOsDados() {
             progressos,
             questionarios,
             recompensas,
-            atividades,
             educacionais
         ] = await Promise.all([
             apiRequest("/usuario/listar"),
@@ -133,7 +145,6 @@ async function carregarTodosOsDados() {
             apiRequest("/progresso/listar"),
             apiRequest("/questionario/listar"),
             apiRequest("/recompensa/listar"),
-            apiRequest("/atividade/"),
             apiRequest("/educacional/")
         ]);
 
@@ -142,7 +153,6 @@ async function carregarTodosOsDados() {
         estadoPainel.progressos = progressos || [];
         estadoPainel.questionarios = questionarios || [];
         estadoPainel.recompensas = recompensas || [];
-        estadoPainel.atividades = atividades || [];
         estadoPainel.educacionais = educacionais || [];
 
         mostrarStatusApi(true);
@@ -160,7 +170,6 @@ function atualizarInterfaceCompleta() {
     renderizarProgressos();
     renderizarQuestionarios();
     renderizarRecompensas();
-    renderizarAtividades();
     renderizarEducacionais();
     preencherContaAtiva();
 
@@ -189,7 +198,6 @@ function atualizarSelects() {
     popularSelect("crianca-responsavel", estadoPainel.usuarios, "Selecione um responsável...", (u) => `${u.nome} (${u.email})`, respPadrao);
     popularSelect("progresso-crianca", estadoPainel.criancas, "Selecione uma criança...", (c) => `${c.nome} (${c.idade} anos)`);
     popularSelect("recompensa-crianca", estadoPainel.criancas, "Todas as crianças", (c) => c.nome);
-    popularSelect("ativ-recompensa", estadoPainel.recompensas, "Cadastre uma recompensa antes", (r) => `${r.nome} (${r.pontos} pts)`);
     popularSelect("educ-crianca", estadoPainel.criancas, "Selecione uma criança...", (c) => c.nome);
     popularSelect("conta-selecionar", estadoPainel.usuarios, "Selecione uma conta...", (u) => `${u.nome} (${u.email})`, respPadrao);
 }
@@ -505,7 +513,7 @@ document.getElementById("form-questionario")?.addEventListener("submit", async (
 });
 
 // --------------------------------------------------------------------------
-// 4. RECOMPENSAS (/recompensa) E ATIVIDADES (/atividade)
+// 4. RECOMPENSAS (/recompensa)
 // --------------------------------------------------------------------------
 function renderizarRecompensas() {
     const container = document.getElementById("lista-recompensas");
@@ -581,8 +589,7 @@ document.getElementById("form-recompensa")?.addEventListener("submit", async (e)
     const payload = {
         nome: document.getElementById("recompensa-nome").value.trim(),
         pontos: Number(document.getElementById("recompensa-pontos").value),
-        crianca_id: criancaId ? Number(criancaId) : null,
-        atividades_id: null
+        crianca_id: criancaId ? Number(criancaId) : null
     };
 
     try {
@@ -594,83 +601,6 @@ document.getElementById("form-recompensa")?.addEventListener("submit", async (e)
             exibirMensagem("Recompensa cadastrada!", "sucesso");
         }
         resetarFormRecompensa();
-        await carregarTodosOsDados();
-    } catch (erro) {
-        exibirMensagem(erro.message, "erro");
-    }
-});
-
-function renderizarAtividades() {
-    const container = document.getElementById("lista-atividades");
-    container.innerHTML = "";
-
-    if (estadoPainel.atividades.length === 0) {
-        container.innerHTML = '<div class="estado-vazio">Nenhuma atividade cadastrada no servidor ainda.</div>';
-        return;
-    }
-
-    estadoPainel.atividades.forEach((a) => {
-        const card = criarElemento("div", "item-registro", `
-            <div class="item-registro-topo">
-                <div>
-                    <h3>${escaparHtml(a.nome)}</h3>
-                    <p>${escaparHtml(a.descricao)}</p>
-                    <div class="badges-lista" style="margin-top: 0.4rem;">
-                        <span class="badge-info">${escaparHtml(a.categoria)}</span>
-                        <span class="badge-info badge-verde">Nível ${a.nivel} • ${escaparHtml(a.dificuldade)}</span>
-                        <span class="badge-info badge-ambar">+${a.pontos} pts</span>
-                        <span class="badge-info badge-coral">${escaparHtml(nomeRecompensaPorId(a.recompensa_id))}</span>
-                    </div>
-                </div>
-                <div class="acoes-item">
-                    <button type="button" class="btn-acao-mini excluir" data-deletar-atividade="${a.id}">
-                        <i data-lucide="trash-2" aria-hidden="true"></i> Excluir
-                    </button>
-                </div>
-            </div>
-        `);
-        container.appendChild(card);
-    });
-
-    container.querySelectorAll("[data-deletar-atividade]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-            try {
-                await apiRequest(`/atividade/deletar/${btn.dataset.deletarAtividade}`, { method: "DELETE" });
-                exibirMensagem("Atividade excluída.", "sucesso");
-                await carregarTodosOsDados();
-            } catch (erro) {
-                exibirMensagem(erro.message, "erro");
-            }
-        });
-    });
-}
-
-document.getElementById("form-atividade")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const recompensaVal = document.getElementById("ativ-recompensa").value;
-    if (!recompensaVal) {
-        exibirMensagem("Cadastre uma recompensa ao lado antes de criar uma atividade.", "erro");
-        return;
-    }
-
-    const payload = {
-        nome: document.getElementById("ativ-nome").value.trim(),
-        descricao: document.getElementById("ativ-descricao").value.trim(),
-        tipo: document.getElementById("ativ-tipo").value,
-        categoria: document.getElementById("ativ-categoria").value.trim(),
-        dificuldade: document.getElementById("ativ-dificuldade").value,
-        nivel: Number(document.getElementById("ativ-nivel").value),
-        imagem: document.getElementById("ativ-imagem").value.trim(),
-        audio: document.getElementById("ativ-audio").value,
-        pontos: Number(document.getElementById("ativ-pontos").value),
-        recompensa_id: Number(recompensaVal)
-    };
-
-    try {
-        await apiRequest("/atividade/", { method: "POST", body: JSON.stringify(payload) });
-        exibirMensagem("Atividade cadastrada com sucesso!", "sucesso");
-        document.getElementById("form-atividade").reset();
-        document.getElementById("ativ-imagem").value = "../images/Alegria.png";
         await carregarTodosOsDados();
     } catch (erro) {
         exibirMensagem(erro.message, "erro");
@@ -857,6 +787,7 @@ document.getElementById("btn-atualizar-tudo")?.addEventListener("click", carrega
 
 document.getElementById("btn-sair-resp")?.addEventListener("click", () => {
     localStorage.removeItem("usuarioLogado");
+    localStorage.removeItem("token");
     window.location.href = "login.html";
 });
 
