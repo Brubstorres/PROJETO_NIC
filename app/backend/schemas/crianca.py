@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, Literal
 from datetime import date
 
 class CriancaSchema(BaseModel):
@@ -16,3 +16,7 @@ class CriancaSchema(BaseModel):
 
 class AcertoSchema(BaseModel):
     nivel: int
+
+
+class NivelModoSchema(BaseModel):
+    modo: Literal["automatico", "liberado", "bloqueado"]

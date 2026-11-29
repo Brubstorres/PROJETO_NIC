@@ -409,6 +409,7 @@ const API_URL = "http://127.0.0.1:8000";
 let pontuacaoAtual = 0;
 let criancaAtivaId = null;
 let estadoCrianca = null;
+let versaoEstado = 0;
 
 // Fala com o servidor enviando o "crachá" (token) do login
 async function chamarApi(caminho, opcoes = {}) {
@@ -518,7 +519,12 @@ function atualizarSistemaNiveis() {
         } else {
             card.classList.add("nivel-bloqueado");
             if (statusBloqueio && configCard) {
+                const infoServidor = estadoCrianca ? estadoCrianca.niveis.find((n) => n.nivel === nivelCard) : null;
+            if (infoServidor && infoServidor.modo === "bloqueado") {
+                statusBloqueio.textContent = "🔒 Peça ao responsável para liberar";
+            } else {
                 statusBloqueio.textContent = "🔒 Desbloqueia no Nível " + configCard.nivel + " (" + configCard.pontosMinimos + " pts)";
+            }
                 statusBloqueio.style.display = "block";
             }
             if (btnJogar) {
@@ -572,8 +578,7 @@ async function ativarCrianca(id) {
     const aviso = document.getElementById("aviso-crianca");
     if (aviso) aviso.style.display = "none";
 
-    const nomeExibido = document.getElementById("nome-exibido");
-    if (nomeExibido) nomeExibido.textContent = estadoCrianca.crianca.nome;
+    carregarPerfilDaCrianca();
 
     const caixa = document.getElementById("seletor-crianca");
     if (caixa) {
@@ -617,10 +622,35 @@ async function carregarCriancaAtiva() {
     }
 }
 
+// Atualiza pontos e níveis sem interromper a atividade (pega mudanças do responsável)
+async function recarregarEstado() {
+    if (!criancaAtivaId) return;
+
+    const id = criancaAtivaId;
+    const versao = versaoEstado;
+
+    try {
+        const novoEstado = await chamarApi("/crianca/" + id + "/estado");
+        // Descarta se, enquanto esperava, trocou de criança ou houve um acerto novo
+        if (id !== criancaAtivaId || versao !== versaoEstado) return;
+
+        estadoCrianca = novoEstado;
+        pontuacaoAtual = novoEstado.pontos;
+        atualizarSistemaNiveis();
+    } catch (erro) {
+        // Sem conexão agora: tenta de novo no próximo ciclo
+    }
+}
+
 // Inicializa a página: começa tudo bloqueado e depois pergunta ao servidor
 if (document.querySelector(".pagina-crianca")) {
     atualizarSistemaNiveis();
     carregarCriancaAtiva();
+
+    setInterval(recarregarEstado, 15000);
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) recarregarEstado();
+    });
 }
 
 function iniciarAtividade(tipo) {
@@ -731,6 +761,7 @@ async function verificarResposta(botaoClicado, escolha, correta, tipo) {
             });
 
             estadoCrianca = resposta;
+            versaoEstado++;
             pontuacaoAtual = resposta.pontos;
             atualizarSistemaNiveis();
 
@@ -856,60 +887,90 @@ function fecharVideo() {
 }
 
 // --------------------------------------------------------------------------
-// 8. PERFIL DA CRIANÇA — Salvar dados localmente
+// 8. PERFIL DA CRIANÇA — cada criança tem o seu próprio perfil
 // --------------------------------------------------------------------------
-const formPerfil = document.getElementById("form-perfil-crianca");
-if (formPerfil) {
-    // Ao carregar a página, recupera os dados salvos anteriormente
-    const perfilSalvo = localStorage.getItem("perfilCrianca");
-    if (perfilSalvo) {
-        const dados = JSON.parse(perfilSalvo);
+const AVATAR_PADRAO = "🦊";
 
-        // Preenche os campos com os dados salvos
-        const campoNome = document.getElementById("perfil-nome");
-        const campoIdade = document.getElementById("perfil-idade");
-        const campoInteresses = document.getElementById("perfil-interesses");
+function chavePerfil() {
+    return "perfilCrianca_" + criancaAtivaId;
+}
 
-        if (campoNome && dados.nome) campoNome.value = dados.nome;
-        if (campoIdade && dados.idade) campoIdade.value = dados.idade;
-        if (campoInteresses && dados.interesses) campoInteresses.value = dados.interesses;
+function lerPerfilDaCrianca() {
+    try {
+        return JSON.parse(localStorage.getItem(chavePerfil())) || {};
+    } catch (erro) {
+        return {};
+    }
+}
 
-        // Marca o avatar salvo
-        if (dados.avatar) {
-            const radios = document.querySelectorAll('input[name="avatar"]');
-            radios.forEach((radio) => {
-                if (radio.value === dados.avatar) radio.checked = true;
-            });
-        }
+// Mostra o nome e o avatar no topo da página
+function atualizarCabecalhoPerfil(perfil) {
+    const nomeExibido = document.getElementById("nome-exibido");
+    const avatarExibido = document.getElementById("avatar-exibido");
+    const nomeCadastrado = estadoCrianca ? estadoCrianca.crianca.nome : "Explorador(a)";
 
-        // Atualiza o cabeçalho com o nome e avatar salvos
-        const nomeExibido = document.getElementById("nome-exibido");
-        const avatarExibido = document.getElementById("avatar-exibido");
-        if (nomeExibido && dados.nome) nomeExibido.textContent = dados.nome;
-        if (avatarExibido && dados.avatar) avatarExibido.textContent = dados.avatar;
+    if (nomeExibido) nomeExibido.textContent = perfil.nome || nomeCadastrado;
+    if (avatarExibido) avatarExibido.textContent = perfil.avatar || AVATAR_PADRAO;
+}
+
+// Chamada toda vez que uma criança é escolhida: mostra o perfil DELA
+function carregarPerfilDaCrianca() {
+    const formulario = document.getElementById("form-perfil-crianca");
+    if (!formulario) return;
+
+    const perfil = lerPerfilDaCrianca();
+
+    // Limpa o formulário (volta ao avatar padrão) antes de preencher
+    formulario.reset();
+
+    const campoNome = document.getElementById("perfil-nome");
+    const campoIdade = document.getElementById("perfil-idade");
+    const campoInteresses = document.getElementById("perfil-interesses");
+
+    if (campoNome && perfil.nome) campoNome.value = perfil.nome;
+    if (campoIdade && perfil.idade) campoIdade.value = perfil.idade;
+    if (campoInteresses && perfil.interesses) campoInteresses.value = perfil.interesses;
+
+    if (perfil.avatar) {
+        document.querySelectorAll('input[name="avatar"]').forEach((radio) => {
+            radio.checked = radio.value === perfil.avatar;
+        });
     }
 
-    // Ao enviar o formulário, salva os dados no navegador
+    const msgEl = document.getElementById("mensagem-perfil");
+    if (msgEl) msgEl.style.display = "none";
+
+    atualizarCabecalhoPerfil(perfil);
+}
+
+const formPerfil = document.getElementById("form-perfil-crianca");
+if (formPerfil) {
     formPerfil.addEventListener("submit", (evento) => {
         evento.preventDefault();
+
+        const msgEl = document.getElementById("mensagem-perfil");
+
+        if (!criancaAtivaId) {
+            if (msgEl) {
+                msgEl.textContent = "Escolha quem vai brincar antes de salvar o perfil.";
+                msgEl.className = "mensagem-alerta msg-erro";
+                msgEl.style.display = "block";
+            }
+            return;
+        }
 
         const nome = document.getElementById("perfil-nome").value.trim();
         const idade = document.getElementById("perfil-idade").value.trim();
         const interesses = document.getElementById("perfil-interesses").value.trim();
-        const avatar = document.querySelector('input[name="avatar"]:checked').value;
+        const avatarMarcado = document.querySelector('input[name="avatar"]:checked');
+        const avatar = avatarMarcado ? avatarMarcado.value : AVATAR_PADRAO;
 
-        // Salva no localStorage (memória do navegador)
         const dadosPerfil = { nome, idade, interesses, avatar };
-        localStorage.setItem("perfilCrianca", JSON.stringify(dadosPerfil));
+        localStorage.setItem(chavePerfil(), JSON.stringify(dadosPerfil));
 
         // Atualiza o cabeçalho imediatamente
-        const nomeExibido = document.getElementById("nome-exibido");
-        const avatarExibido = document.getElementById("avatar-exibido");
-        if (nomeExibido && nome) nomeExibido.textContent = nome;
-        if (avatarExibido) avatarExibido.textContent = avatar;
+        atualizarCabecalhoPerfil(dadosPerfil);
 
-        // Mostra mensagem verde de sucesso
-        const msgEl = document.getElementById("mensagem-perfil");
         if (msgEl) {
             msgEl.textContent = "Perfil salvo com sucesso!";
             msgEl.className = "mensagem-alerta msg-sucesso";
@@ -918,7 +979,6 @@ if (formPerfil) {
         }
     });
 }
-
 // --------------------------------------------------------------------------
 // 9. AVATAR — Atualiza o cabeçalho ao selecionar um avatar
 // --------------------------------------------------------------------------

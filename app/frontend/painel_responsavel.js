@@ -168,6 +168,7 @@ function atualizarInterfaceCompleta() {
     atualizarSelects();
     renderizarCriancas();
     renderizarProgressos();
+    carregarNiveisDaCrianca();
     renderizarQuestionarios();
     renderizarRecompensas();
     renderizarEducacionais();
@@ -197,6 +198,7 @@ function atualizarSelects() {
     const respPadrao = estadoPainel.usuarioLogado?.id || "";
     popularSelect("crianca-responsavel", estadoPainel.usuarios, "Selecione um responsável...", (u) => `${u.nome} (${u.email})`, respPadrao);
     popularSelect("progresso-crianca", estadoPainel.criancas, "Selecione uma criança...", (c) => `${c.nome} (${c.idade} anos)`);
+    popularSelect("niveis-crianca", estadoPainel.criancas, "Selecione uma criança...", (c) => c.nome);
     popularSelect("recompensa-crianca", estadoPainel.criancas, "Todas as crianças", (c) => c.nome);
     popularSelect("educ-crianca", estadoPainel.criancas, "Selecione uma criança...", (c) => c.nome);
     popularSelect("conta-selecionar", estadoPainel.usuarios, "Selecione uma conta...", (u) => `${u.nome} (${u.email})`, respPadrao);
@@ -395,6 +397,102 @@ document.getElementById("form-progresso")?.addEventListener("submit", async (e) 
         exibirMensagem(erro.message, "erro");
     }
 });
+
+// --------------------------------------------------------------------------
+// 2B. CONTROLE DE NÍVEIS (/crianca/{id}/estado e /crianca/{id}/niveis/{nivel})
+// --------------------------------------------------------------------------
+async function carregarNiveisDaCrianca() {
+    const select = document.getElementById("niveis-crianca");
+    const container = document.getElementById("lista-niveis");
+    if (!select || !container) return;
+
+    const criancaId = select.value;
+    if (!criancaId) {
+        container.innerHTML = '<div class="estado-vazio">Cadastre uma criança para controlar os níveis.</div>';
+        return;
+    }
+
+    try {
+        const estado = await apiRequest(`/crianca/${criancaId}/estado`);
+        // Se o responsável trocou de criança enquanto carregava, ignora esta resposta
+        if (criancaId !== select.value) return;
+        renderizarNiveis(estado);
+    } catch (erro) {
+        container.innerHTML = '<div class="estado-vazio">Não foi possível carregar os níveis.</div>';
+    }
+}
+
+function renderizarNiveis(estado) {
+    const container = document.getElementById("lista-niveis");
+    if (!container) return;
+    container.innerHTML = "";
+
+    estado.niveis.forEach((n) => {
+        let situacao = "";
+        let corBadge = "badge-verde";
+
+        if (n.modo === "liberado") {
+            situacao = "Liberado pelo responsável";
+        } else if (n.modo === "bloqueado") {
+            situacao = "Bloqueado pelo responsável";
+            corBadge = "badge-ambar";
+        } else if (n.liberado) {
+            situacao = "Liberado por pontos";
+        } else {
+            situacao = "Faltam " + (n.pontos_minimos - estado.pontos) + " pontos";
+            corBadge = "badge-ambar";
+        }
+
+        const linha = criarElemento("div", "item-registro", `
+            <div class="item-registro-topo">
+                <div>
+                    <h3>Nível ${n.nivel} — ${escaparHtml(n.titulo)}</h3>
+                    <div class="badges-lista" style="margin-top: 0.35rem;">
+                        <span class="badge-info ${corBadge}">${escaparHtml(situacao)}</span>
+                        <span class="badge-info">${n.pontos_minimos} pts para liberar</span>
+                    </div>
+                </div>
+                <div class="acoes-item"></div>
+            </div>
+        `);
+
+        const select = document.createElement("select");
+        select.className = "campo-texto";
+        select.style.minWidth = "14rem";
+        select.setAttribute("aria-label", "Controle do nível " + n.nivel);
+
+        [
+            ["automatico", "Automático (por pontos)"],
+            ["liberado", "Liberar mesmo sem pontos"],
+            ["bloqueado", "Bloquear"]
+        ].forEach(([valor, texto]) => {
+            const opcao = document.createElement("option");
+            opcao.value = valor;
+            opcao.textContent = texto;
+            select.appendChild(opcao);
+        });
+        select.value = n.modo;
+
+        select.addEventListener("change", async () => {
+            try {
+                const novoEstado = await apiRequest(`/crianca/${estado.crianca.id}/niveis/${n.nivel}`, {
+                    method: "PUT",
+                    body: JSON.stringify({ modo: select.value })
+                });
+                renderizarNiveis(novoEstado);
+                exibirMensagem(`Nível ${n.nivel}: configuração salva.`, "sucesso");
+            } catch (erro) {
+                exibirMensagem(erro.message, "erro");
+                carregarNiveisDaCrianca();
+            }
+        });
+
+        linha.querySelector(".acoes-item").appendChild(select);
+        container.appendChild(linha);
+    });
+}
+
+document.getElementById("niveis-crianca")?.addEventListener("change", carregarNiveisDaCrianca);
 
 // --------------------------------------------------------------------------
 // 3. QUESTIONÁRIO SENSORIAL (/questionario)

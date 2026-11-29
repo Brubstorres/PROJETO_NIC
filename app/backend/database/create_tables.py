@@ -7,6 +7,7 @@ from app.backend.models.educacional import EducacionalModels
 from app.backend.models.recompensa import RecompensaModels
 from app.backend.models.progresso import ProgressoModels
 from app.backend.models.questionario import QuestionarioModels
+from app.backend.models.nivel_crianca import NivelCriancaModels
 
 # Cria as tabelas
 Base.metadata.create_all(bind=engine)

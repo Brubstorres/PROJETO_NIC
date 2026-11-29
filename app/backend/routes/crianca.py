@@ -2,9 +2,11 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.backend.database import get_db
-from app.backend.schemas.crianca import CriancaSchema, AcertoSchema
+from app.backend.schemas.crianca import CriancaSchema, AcertoSchema, NivelModoSchema
 from app.backend.models.crianca import CriancaModels
 from app.backend.models.usuario import UsuarioModels
+from app.backend.models.progresso import ProgressoModels
+from app.backend.models.nivel_crianca import NivelCriancaModels
 from app.backend.auth import get_usuario_logado, exigir_dono_da_crianca
 from app.backend.niveis import NIVEIS, montar_estado, obter_ou_criar_progresso
 
@@ -63,7 +65,7 @@ async def atualizar_crianca(
     return crianca_atualizar
 
 
-# Deletar criança
+# Deletar criança (apaga também o progresso e os ajustes de nível dela)
 @crianca.delete("/deletar/{id}")
 async def deletar_crianca(
     id: int,
@@ -71,10 +73,14 @@ async def deletar_crianca(
     usuario_logado: UsuarioModels = Depends(get_usuario_logado)
 ):
     crianca_deletar = exigir_dono_da_crianca(db, id, usuario_logado)
+    db.query(ProgressoModels).filter(ProgressoModels.crianca_id == id).delete()
+    db.query(NivelCriancaModels).filter(NivelCriancaModels.crianca_id == id).delete()
     db.delete(crianca_deletar)
     db.commit()
     return {"mensagem": "Crianca deletada com sucesso"}
-    # Estado da criança (pontos, nível, níveis liberados) - usado pelo painel infantil
+
+
+# Estado da criança (pontos, nível, níveis liberados) - usado pelos dois painéis
 @crianca.get("/{id}/estado")
 async def estado_da_crianca(
     id: int,
@@ -118,3 +124,38 @@ async def registrar_acerto(
     novo_estado = montar_estado(db, crianca_encontrada)
     novo_estado["pontos_ganhos"] = config["pontos_acerto"]
     return novo_estado
+
+
+# Responsável: define como um nível se comporta para esta criança
+@crianca.put("/{id}/niveis/{nivel}")
+async def definir_modo_do_nivel(
+    id: int,
+    nivel: int,
+    dados: NivelModoSchema,
+    db: Session = Depends(get_db),
+    usuario_logado: UsuarioModels = Depends(get_usuario_logado)
+):
+    crianca_encontrada = exigir_dono_da_crianca(db, id, usuario_logado)
+
+    if not any(n["nivel"] == nivel for n in NIVEIS):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Nível inválido."
+        )
+
+    registro = db.query(NivelCriancaModels).filter(
+        NivelCriancaModels.crianca_id == id,
+        NivelCriancaModels.nivel == nivel
+    ).first()
+
+    if dados.modo == "automatico":
+        # Automático é o padrão: basta remover o ajuste
+        if registro:
+            db.delete(registro)
+    elif registro:
+        registro.modo = dados.modo
+    else:
+        db.add(NivelCriancaModels(crianca_id=id, nivel=nivel, modo=dados.modo))
+
+    db.commit()
+    return montar_estado(db, crianca_encontrada)
