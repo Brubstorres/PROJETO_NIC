@@ -3,32 +3,55 @@
 // ==========================================================================
 
 // --------------------------------------------------------------------------
-// 1. ACESSIBILIDADE (Aumentar fonte e Modo Conforto)
+// 1. ACESSIBILIDADE (Aumentar fonte e Modo Conforto com persistência)
 // --------------------------------------------------------------------------
 let tamanhoAtual = 16;
 const html = document.documentElement;
+
+// Recupera e aplica o Modo Conforto imediatamente ao carregar qualquer página
+const modoConfortoSalvo = localStorage.getItem("modoConforto");
+if (modoConfortoSalvo === "true") {
+    document.body.classList.add("modo-conforto");
+}
+
+// Recupera e aplica o tamanho de fonte salvo
+const tamanhoSalvo = localStorage.getItem("tamanhoFonte");
+if (tamanhoSalvo) {
+    const tamanhoNum = parseInt(tamanhoSalvo, 10);
+    if (!isNaN(tamanhoNum) && tamanhoNum >= 14 && tamanhoNum <= 22) {
+        tamanhoAtual = tamanhoNum;
+        html.style.fontSize = tamanhoAtual + "px";
+    }
+}
 
 const btnAumentar = document.getElementById("btn-aumentar-fonte");
 const btnDiminuir = document.getElementById("btn-diminuir-fonte");
 const btnModoLeitura = document.getElementById("btn-modo-leitura");
 
-if (btnAumentar && btnDiminuir && btnModoLeitura) {
+if (btnAumentar) {
     btnAumentar.addEventListener("click", () => {
         if (tamanhoAtual < 22) {
             tamanhoAtual += 2;
             html.style.fontSize = tamanhoAtual + "px";
+            localStorage.setItem("tamanhoFonte", String(tamanhoAtual));
         }
     });
+}
 
+if (btnDiminuir) {
     btnDiminuir.addEventListener("click", () => {
         if (tamanhoAtual > 14) {
             tamanhoAtual -= 2;
             html.style.fontSize = tamanhoAtual + "px";
+            localStorage.setItem("tamanhoFonte", String(tamanhoAtual));
         }
     });
+}
 
+if (btnModoLeitura) {
     btnModoLeitura.addEventListener("click", () => {
-        document.body.classList.toggle("modo-conforto");
+        const ativado = document.body.classList.toggle("modo-conforto");
+        localStorage.setItem("modoConforto", ativado ? "true" : "false");
     });
 }
 
