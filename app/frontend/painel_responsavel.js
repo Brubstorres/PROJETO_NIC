@@ -202,6 +202,7 @@ function atualizarSelects() {
     popularSelect("niveis-crianca", estadoPainel.criancas, "Selecione uma criança...", (c) => c.nome);
     popularSelect("recompensa-crianca", estadoPainel.criancas, "Selecione uma criança...", (c) => c.nome);
     popularSelect("educ-crianca", estadoPainel.criancas, "Selecione uma criança...", (c) => c.nome);
+    popularSelect("quest-crianca", estadoPainel.criancas, "Selecione uma criança...", (c) => c.nome);
     popularSelect("conta-selecionar", estadoPainel.usuarios, "Selecione uma conta...", (u) => `${u.nome} (${u.email})`, respPadrao);
 }
 
@@ -410,6 +411,8 @@ async function carregarNiveisDaCrianca() {
     const criancaId = select.value;
     if (!criancaId) {
         container.innerHTML = '<div class="estado-vazio">Cadastre uma criança para controlar os níveis.</div>';
+        document.getElementById("sugestoes-bonus").innerHTML = "";
+        document.getElementById("registro-pontos").innerHTML = "";
         return;
     }
 
@@ -421,12 +424,114 @@ async function carregarNiveisDaCrianca() {
     } catch (erro) {
         container.innerHTML = '<div class="estado-vazio">Não foi possível carregar os níveis.</div>';
     }
+
+    carregarRegistroDePontos(criancaId);
+}
+
+// Últimos acertos da criança: pontos base, bônus e pontos finais
+async function carregarRegistroDePontos(criancaId) {
+    const container = document.getElementById("registro-pontos");
+    if (!container) return;
+
+    try {
+        const registros = await apiRequest(`/crianca/${criancaId}/registro-pontos`);
+        if (criancaId !== document.getElementById("niveis-crianca").value) return;
+
+        container.innerHTML = "";
+        if (registros.length === 0) {
+            container.innerHTML = '<div class="estado-vazio">Ainda não há acertos registrados.</div>';
+            return;
+        }
+
+        registros.forEach((r) => {
+            const data = new Date(r.data).toLocaleString("pt-BR", {
+                day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+            });
+            const detalhe = r.bonus_percentual > 0
+                ? `${r.pontos_base} pts + ${r.bonus_percentual}% de bônus = ${r.pontos_finais} pts`
+                : `${r.pontos_finais} pts`;
+            container.appendChild(criarElemento("div", "item-registro", `
+                <p style="margin: 0;"><strong>${data} — Nível ${r.nivel}:</strong> ${detalhe}</p>
+            `));
+        });
+    } catch (erro) {
+        container.innerHTML = '<div class="estado-vazio">Não foi possível carregar o registro.</div>';
+    }
+}
+
+// Sugestões do questionário: o sistema só SUGERE, o responsável decide.
+const sugestoesDispensadas = new Set();
+
+function renderizarSugestoesBonus(estado) {
+    const area = document.getElementById("sugestoes-bonus");
+    if (!area) return;
+    area.innerHTML = "";
+
+    const criancaId = estado.crianca.id;
+    if (sugestoesDispensadas.has(criancaId)) return;
+
+    const questionario = estadoPainel.questionarios.find((q) => q.crianca_id === criancaId);
+    if (!questionario || questionario.sabe_ler) return;
+
+    // Níveis 4 e 5 (letras e palavras) ainda sem o bônus sugerido
+    const niveisLeitura = estado.niveis.filter((n) => (n.nivel === 4 || n.nivel === 5) && n.bonus < 50);
+    if (niveisLeitura.length === 0) return;
+
+    const caixa = criarElemento("div", "item-registro", `
+        <p style="margin: 0 0 0.6rem;">
+            <strong>Sugestão:</strong> no questionário, "Sabe ler" não está marcado.
+            Que tal dar <strong>+50% de pontos</strong> nos níveis de letras e palavras
+            (${niveisLeitura.map((n) => "Nível " + n.nivel).join(" e ")})?
+            Você decide: nada muda sem a sua confirmação.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+            <button type="button" class="btn btn-resp-primario" id="btn-aplicar-sugestao">Aplicar sugestão</button>
+            <button type="button" class="btn btn-resp-secundario" id="btn-dispensar-sugestao">Agora não</button>
+        </div>
+    `);
+    caixa.style.marginTop = "1rem";
+    area.appendChild(caixa);
+
+    document.getElementById("btn-dispensar-sugestao").addEventListener("click", () => {
+        sugestoesDispensadas.add(criancaId);
+        area.innerHTML = "";
+    });
+
+    document.getElementById("btn-aplicar-sugestao").addEventListener("click", async () => {
+        try {
+            let novoEstado = estado;
+            for (const n of niveisLeitura) {
+                novoEstado = await apiRequest(`/crianca/${criancaId}/bonus/${n.nivel}`, {
+                    method: "PUT",
+                    body: JSON.stringify({ bonus: 50 })
+                });
+            }
+            renderizarNiveis(novoEstado);
+            exibirMensagem("Bônus de 50% aplicado nos níveis de leitura.", "sucesso");
+        } catch (erro) {
+            exibirMensagem(erro.message, "erro");
+        }
+    });
+}
+
+function criarCampoComRotulo(rotulo, select) {
+    const bloco = document.createElement("div");
+    const texto = document.createElement("span");
+    texto.textContent = rotulo;
+    texto.style.display = "block";
+    texto.style.fontSize = "0.8rem";
+    texto.style.fontWeight = "700";
+    bloco.appendChild(texto);
+    bloco.appendChild(select);
+    return bloco;
 }
 
 function renderizarNiveis(estado) {
     const container = document.getElementById("lista-niveis");
     if (!container) return;
     container.innerHTML = "";
+
+    renderizarSugestoesBonus(estado);
 
     estado.niveis.forEach((n) => {
         let situacao = "";
@@ -444,6 +549,10 @@ function renderizarNiveis(estado) {
             corBadge = "badge-ambar";
         }
 
+        const valorAcerto = n.bonus > 0
+            ? `Acerto vale ${n.pontos_acerto_final} pts (base ${n.pontos_acerto} + ${n.bonus}%)`
+            : `Acerto vale ${n.pontos_acerto} pts`;
+
         const linha = criarElemento("div", "item-registro", `
             <div class="item-registro-topo">
                 <div>
@@ -451,12 +560,15 @@ function renderizarNiveis(estado) {
                     <div class="badges-lista" style="margin-top: 0.35rem;">
                         <span class="badge-info ${corBadge}">${escaparHtml(situacao)}</span>
                         <span class="badge-info">${n.pontos_minimos} pts para liberar</span>
+                        <span class="badge-info">Atenção exigida: ${escaparHtml(n.atencao)}</span>
+                        <span class="badge-info">${escaparHtml(valorAcerto)}</span>
                     </div>
                 </div>
                 <div class="acoes-item"></div>
             </div>
         `);
 
+        // Controle do nível: automático, liberado ou bloqueado
         const select = document.createElement("select");
         select.className = "campo-texto";
         select.style.minWidth = "14rem";
@@ -488,7 +600,42 @@ function renderizarNiveis(estado) {
             }
         });
 
-        linha.querySelector(".acoes-item").appendChild(select);
+        // Bônus de pontos: 0, +25%, +50% ou +100% (só soma, nunca tira)
+        const selectBonus = document.createElement("select");
+        selectBonus.className = "campo-texto";
+        selectBonus.style.minWidth = "10rem";
+        selectBonus.setAttribute("aria-label", "Bônus de pontos do nível " + n.nivel);
+
+        [
+            [0, "Sem bônus"],
+            [25, "+25% de pontos"],
+            [50, "+50% de pontos"],
+            [100, "+100% (dobro)"]
+        ].forEach(([valor, texto]) => {
+            const opcao = document.createElement("option");
+            opcao.value = valor;
+            opcao.textContent = texto;
+            selectBonus.appendChild(opcao);
+        });
+        selectBonus.value = String(n.bonus);
+
+        selectBonus.addEventListener("change", async () => {
+            try {
+                const novoEstado = await apiRequest(`/crianca/${estado.crianca.id}/bonus/${n.nivel}`, {
+                    method: "PUT",
+                    body: JSON.stringify({ bonus: Number(selectBonus.value) })
+                });
+                renderizarNiveis(novoEstado);
+                exibirMensagem(`Nível ${n.nivel}: bônus salvo.`, "sucesso");
+            } catch (erro) {
+                exibirMensagem(erro.message, "erro");
+                carregarNiveisDaCrianca();
+            }
+        });
+
+        const acoes = linha.querySelector(".acoes-item");
+        acoes.appendChild(criarCampoComRotulo("Acesso", select));
+        acoes.appendChild(criarCampoComRotulo("Bônus de pontos", selectBonus));
         container.appendChild(linha);
     });
 }
@@ -597,7 +744,7 @@ function renderizarQuestionarios() {
         const card = criarElemento("div", "item-registro", `
             <div class="item-registro-topo">
                 <div>
-                    <h3>${escaparHtml(q.nome)} (${q.idade} anos)</h3>
+                    <h3>${escaparHtml(nomeCriancaPorId(q.crianca_id))}</h3>
                     <div class="badges-lista" style="margin: 0.35rem 0;">${tags}</div>
                 </div>
                 <div class="acoes-item">
@@ -621,8 +768,7 @@ function renderizarQuestionarios() {
             const q = estadoPainel.questionarios.find((item) => item.id === Number(btn.dataset.editarQuest));
             if (!q) return;
             document.getElementById("quest-id-edit").value = q.id;
-            document.getElementById("quest-nome").value = q.nome;
-            document.getElementById("quest-idade").value = q.idade;
+            document.getElementById("quest-crianca").value = q.crianca_id || "";
             document.getElementById("quest-nivel").value = q.nivel_suporte || "";
             document.getElementById("quest-fala").checked = Boolean(q.fala);
             document.getElementById("quest-escreve").checked = Boolean(q.escreve);
@@ -631,7 +777,7 @@ function renderizarQuestionarios() {
             document.getElementById("quest-preferencias").value = q.preferencias || "";
             document.getElementById("quest-hiper").value = q.hipersensibilidade || "";
             document.getElementById("quest-hipo").value = q.hiposensibilidade || "";
-            document.getElementById("titulo-form-questionario").textContent = `Editando: ${q.nome}`;
+            document.getElementById("titulo-form-questionario").textContent = `Editando: ${nomeCriancaPorId(q.crianca_id)}`;
             document.getElementById("btn-cancelar-quest").style.display = "inline-flex";
         });
     });
@@ -662,8 +808,7 @@ document.getElementById("form-questionario")?.addEventListener("submit", async (
     e.preventDefault();
     const idEdit = document.getElementById("quest-id-edit").value;
     const payload = {
-        nome: document.getElementById("quest-nome").value.trim(),
-        idade: Number(document.getElementById("quest-idade").value),
+        crianca_id: Number(document.getElementById("quest-crianca").value),
         nivel_suporte: valorOuNull(document.getElementById("quest-nivel").value),
         fala: document.getElementById("quest-fala").checked,
         escreve: document.getElementById("quest-escreve").checked,

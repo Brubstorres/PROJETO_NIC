@@ -2,14 +2,20 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.backend.database import get_db
-from app.backend.schemas.crianca import CriancaSchema, AcertoSchema, NivelModoSchema
+from app.backend.schemas.crianca import CriancaSchema, AcertoSchema, NivelModoSchema, BonusSchema
 from app.backend.models.crianca import CriancaModels
 from app.backend.models.usuario import UsuarioModels
 from app.backend.models.progresso import ProgressoModels
 from app.backend.models.nivel_crianca import NivelCriancaModels
 from app.backend.models.recompensa import RecompensaModels
+from app.backend.models.questionario import QuestionarioModels
+from app.backend.models.bonus_nivel import BonusNivelModels
+from app.backend.models.registro_pontos import RegistroPontosModels
 from app.backend.auth import get_usuario_logado, get_responsavel_logado, exigir_dono_da_crianca
-from app.backend.niveis import NIVEIS, montar_estado, obter_ou_criar_progresso, atualizar_conquistas
+from app.backend.niveis import (
+    NIVEIS, montar_estado, obter_ou_criar_progresso, atualizar_conquistas,
+    bonus_por_nivel, calcular_pontos
+)
 
 crianca = APIRouter()
 
@@ -66,7 +72,7 @@ async def atualizar_crianca(
     return crianca_atualizar
 
 
-# Deletar criança (apaga também o progresso, os ajustes de nível e as recompensas dela)
+# Deletar criança (apaga também progresso, níveis, bônus, registro de pontos, recompensas e questionário)
 @crianca.delete("/deletar/{id}")
 async def deletar_crianca(
     id: int,
@@ -77,6 +83,9 @@ async def deletar_crianca(
     db.query(ProgressoModels).filter(ProgressoModels.crianca_id == id).delete()
     db.query(NivelCriancaModels).filter(NivelCriancaModels.crianca_id == id).delete()
     db.query(RecompensaModels).filter(RecompensaModels.crianca_id == id).delete()
+    db.query(QuestionarioModels).filter(QuestionarioModels.crianca_id == id).delete()
+    db.query(BonusNivelModels).filter(BonusNivelModels.crianca_id == id).delete()
+    db.query(RegistroPontosModels).filter(RegistroPontosModels.crianca_id == id).delete()
     db.delete(crianca_deletar)
     db.commit()
     return {"mensagem": "Crianca deletada com sucesso"}
@@ -118,16 +127,30 @@ async def registrar_acerto(
             detail="Este nível ainda não está liberado."
         )
 
+    # Pontos do acerto = valor do nível + bônus que o responsável definiu (nunca menos)
+    pontos_base = config["pontos_acerto"]
+    bonus = bonus_por_nivel(db, crianca_encontrada.id).get(dados.nivel, 0)
+    pontos_finais = calcular_pontos(pontos_base, bonus)
+
     progresso = obter_ou_criar_progresso(db, crianca_encontrada.id)
-    progresso.totalPontos = (progresso.totalPontos or 0) + config["pontos_acerto"]
+    progresso.totalPontos = (progresso.totalPontos or 0) + pontos_finais
     progresso.atividadesRealizadas = (progresso.atividadesRealizadas or 0) + 1
+
+    # Registra de onde vieram os pontos deste acerto
+    db.add(RegistroPontosModels(
+        crianca_id=crianca_encontrada.id,
+        nivel=dados.nivel,
+        pontos_base=pontos_base,
+        bonus_percentual=bonus,
+        pontos_finais=pontos_finais
+    ))
     db.commit()
 
     # Se os pontos novos atingiram alguma recompensa, ela passa a "conquistada"
     atualizar_conquistas(db, crianca_encontrada.id)
 
     novo_estado = montar_estado(db, crianca_encontrada)
-    novo_estado["pontos_ganhos"] = config["pontos_acerto"]
+    novo_estado["pontos_ganhos"] = pontos_finais
     return novo_estado
 
 
@@ -198,7 +221,8 @@ async def reiniciar_niveis(
     db.commit()
     return montar_estado(db, crianca_encontrada)
 
-    # Criança: vê as recompensas que o responsável cadastrou para ela (SÓ LEITURA).
+
+# Criança: vê as recompensas que o responsável cadastrou para ela (SÓ LEITURA).
 # Ela não consegue criar, editar, excluir nem marcar como entregue.
 @crianca.get("/{id}/recompensas")
 async def recompensas_da_crianca(
@@ -230,3 +254,52 @@ async def recompensas_da_crianca(
             for r in lista
         ],
     }
+
+
+# Responsável: define o bônus de pontos de um nível para esta criança (0, 25, 50 ou 100).
+# O bônus só SOMA pontos a cada acerto: nunca tira pontos nem muda a liberação dos níveis.
+@crianca.put("/{id}/bonus/{nivel}")
+async def definir_bonus_do_nivel(
+    id: int,
+    nivel: int,
+    dados: BonusSchema,
+    db: Session = Depends(get_db),
+    usuario_logado: UsuarioModels = Depends(get_responsavel_logado)
+):
+    crianca_encontrada = exigir_dono_da_crianca(db, id, usuario_logado)
+
+    if not any(n["nivel"] == nivel for n in NIVEIS):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Nível inválido."
+        )
+
+    registro = db.query(BonusNivelModels).filter(
+        BonusNivelModels.crianca_id == id,
+        BonusNivelModels.nivel == nivel
+    ).first()
+
+    if dados.bonus == 0:
+        # Sem bônus é o padrão: basta remover
+        if registro:
+            db.delete(registro)
+    elif registro:
+        registro.bonus_percentual = dados.bonus
+    else:
+        db.add(BonusNivelModels(crianca_id=id, nivel=nivel, bonus_percentual=dados.bonus))
+
+    db.commit()
+    return montar_estado(db, crianca_encontrada)
+
+
+# Responsável: consulta os últimos acertos e de onde vieram os pontos
+@crianca.get("/{id}/registro-pontos")
+async def registro_de_pontos(
+    id: int,
+    db: Session = Depends(get_db),
+    usuario_logado: UsuarioModels = Depends(get_responsavel_logado)
+):
+    exigir_dono_da_crianca(db, id, usuario_logado)
+    return db.query(RegistroPontosModels).filter(
+        RegistroPontosModels.crianca_id == id
+    ).order_by(RegistroPontosModels.id.desc()).limit(15).all()

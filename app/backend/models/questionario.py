@@ -1,10 +1,11 @@
 from app.backend.database import Base
-from sqlalchemy import Column, Integer, String, Text, Boolean
+from sqlalchemy import Column, Integer, String, Text, Boolean, ForeignKey
 
 class QuestionarioModels(Base):
     __tablename__ = "questionarios"
 
     id = Column(Integer, primary_key=True, index=True)
+    crianca_id = Column(Integer, ForeignKey("criancas.id"))
     nome = Column(String, index=True)
     idade = Column(Integer)
     nivel_suporte = Column(String, nullable=True)

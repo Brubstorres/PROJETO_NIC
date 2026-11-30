@@ -308,15 +308,12 @@
                     <form id="form-questionario">
                         <input type="hidden" id="quest-id-edit">
 
-                        <div class="linha-campos tres-colunas">
+                        <div class="linha-campos">
                             <div class="grupo-campo">
-                                <label for="quest-nome">Nome</label>
-                                <input type="text" id="quest-nome" class="campo-texto" placeholder="Nome da criança"
-                                    required>
-                            </div>
-                            <div class="grupo-campo">
-                                <label for="quest-idade">Idade</label>
-                                <input type="number" id="quest-idade" class="campo-texto" min="1" max="18" required>
+                                <label for="quest-crianca">Criança</label>
+                                <select id="quest-crianca" class="campo-texto" required>
+                                    <option value="">Selecione uma criança...</option>
+                                </select>
                             </div>
                             <div class="grupo-campo">
                                 <label for="quest-nivel">Nível de suporte</label>
@@ -460,9 +457,9 @@
                     </div>
 
                     <p style="margin: 0.75rem 0 0; font-size: 0.95rem;">
-                        <strong>Automático:</strong> o nível libera quando a criança atinge os pontos.
-                        <strong>Liberar:</strong> abre o nível mesmo sem os pontos.
-                        <strong>Bloquear:</strong> mantém fechado, mesmo com pontos suficientes.
+                        <strong>Automático:</strong> o nível libera quando a criança atinge os pontos.<br>
+                        <strong>Liberar:</strong> abre o nível mesmo sem os pontos.<br>
+                        <strong>Bloquear:</strong> mantém fechado, mesmo com pontos suficientes.<br>
                     </p>
 
                     <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem;">
@@ -474,7 +471,21 @@
                         </button>
                     </div>
 
+                                        <p style="margin: 1rem 0 0; font-size: 0.95rem;">
+                        <strong>Bônus de pontos:</strong> dá pontos extras a cada acerto da criança naquele nível.
+                        O bônus só soma, nunca tira pontos, e serve para reconhecer atividades que exigem mais atenção
+                        ou esforço para ela.
+                    </p>
+
+                    <div id="sugestoes-bonus"></div>
+
                     <div id="lista-niveis" class="lista-registros" style="margin-top: 1.1rem;"></div>
+
+                    <h3 style="margin: 1.6rem 0 0.4rem;">Registro de pontuação</h3>
+                    <p style="margin: 0 0 0.6rem; font-size: 0.95rem;">
+                        Últimos acertos e de onde vieram os pontos.
+                    </p>
+                    <div id="registro-pontos" class="lista-registros"></div>
                 </article>
 
                  </div>

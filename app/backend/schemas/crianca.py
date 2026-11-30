@@ -20,3 +20,8 @@ class AcertoSchema(BaseModel):
 
 class NivelModoSchema(BaseModel):
     modo: Literal["automatico", "liberado", "bloqueado"]
+
+    
+
+class BonusSchema(BaseModel):
+    bonus: Literal[0, 25, 50, 100]

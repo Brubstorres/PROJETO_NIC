@@ -3,8 +3,7 @@ from typing import Optional
 
 class QuestionarioSchema(BaseModel):
     id: Optional[int] = None
-    nome: str
-    idade: int
+    crianca_id: int
     nivel_suporte: Optional[str] = None
     fala: bool = False
     escreve: bool = False
