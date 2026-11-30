@@ -589,6 +589,7 @@ async function ativarCrianca(id) {
     }
 
     atualizarSistemaNiveis();
+    carregarRecompensas();
     fecharAtividade();
 }
 
@@ -637,10 +638,75 @@ async function recarregarEstado() {
         estadoCrianca = novoEstado;
         pontuacaoAtual = novoEstado.pontos;
         atualizarSistemaNiveis();
+        carregarRecompensas();
     } catch (erro) {
         // Sem conexão agora: tenta de novo no próximo ciclo
     }
 }
+
+// --------------------------------------------------------------------------
+// MINHAS RECOMPENSAS (aba só de leitura: quem cadastra e entrega é o responsável)
+// --------------------------------------------------------------------------
+function criarCartaoRecompensa(r) {
+    const cartao = document.createElement("article");
+    cartao.className = "card-recompensa recompensa-" + r.status;
+
+    const nome = document.createElement("h3");
+    nome.textContent = r.nome;
+    cartao.appendChild(nome);
+
+    if (r.descricao) {
+        const descricao = document.createElement("p");
+        descricao.className = "recompensa-descricao";
+        descricao.textContent = r.descricao;
+        cartao.appendChild(descricao);
+    }
+
+    const pontosExigidos = document.createElement("span");
+    pontosExigidos.className = "recompensa-pontos-exigidos";
+    pontosExigidos.textContent = r.pontos + " pontos";
+    cartao.appendChild(pontosExigidos);
+
+    const situacao = document.createElement("p");
+    situacao.className = "recompensa-situacao";
+    if (r.status === "entregue") {
+        situacao.textContent = "✔ Entregue";
+    } else if (r.status === "conquistada") {
+        situacao.textContent = "★ Você conquistou! Peça ao seu responsável.";
+    } else {
+        situacao.textContent = r.faltam === 1 ? "Falta 1 ponto" : "Faltam " + r.faltam + " pontos";
+    }
+    cartao.appendChild(situacao);
+
+    return cartao;
+}
+
+async function carregarRecompensas() {
+    const lista = document.getElementById("lista-recompensas-crianca");
+    if (!lista || !criancaAtivaId) return;
+
+    const id = criancaAtivaId;
+    try {
+        const dados = await chamarApi("/crianca/" + id + "/recompensas");
+        if (id !== criancaAtivaId) return; // trocou de criança enquanto esperava
+
+        document.getElementById("recompensas-pontos").textContent = dados.pontos;
+        lista.replaceChildren();
+
+        if (dados.recompensas.length === 0) {
+            const vazio = document.createElement("p");
+            vazio.className = "recompensas-vazio";
+            vazio.textContent = "Ainda não há recompensas. Peça ao seu responsável para criar!";
+            lista.appendChild(vazio);
+            return;
+        }
+
+        dados.recompensas.forEach((r) => lista.appendChild(criarCartaoRecompensa(r)));
+    } catch (erro) {
+        // Sem conexão agora: mantém o que já está na tela
+    }
+}
+
 
 // Inicializa a página: começa tudo bloqueado e depois pergunta ao servidor
 if (document.querySelector(".pagina-crianca")) {
@@ -764,6 +830,7 @@ async function verificarResposta(botaoClicado, escolha, correta, tipo) {
             versaoEstado++;
             pontuacaoAtual = resposta.pontos;
             atualizarSistemaNiveis();
+            carregarRecompensas();
 
             const pontos = resposta.pontos_ganhos;
             if (resposta.nivel_atual > nivelAntes) {

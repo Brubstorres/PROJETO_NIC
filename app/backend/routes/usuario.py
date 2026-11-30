@@ -3,12 +3,17 @@ from sqlalchemy.orm import Session
 
 from app.backend.database.database import get_db
 from app.backend.models.usuario import UsuarioModels
-from app.backend.schemas.usuario import UsuarioSchema, LoginSchema
+from app.backend.schemas.usuario import UsuarioSchema, LoginSchema, ModoResponsavelSchema
 from app.backend.auth import (
     gerar_hash_senha,
     verificar_senha,
     criar_token,
-    get_usuario_logado
+    get_usuario_logado,
+    get_responsavel_logado,
+    tentativas_excedidas,
+    registrar_falha,
+    limpar_falhas,
+    ESCOPO_RESPONSAVEL
 )
 
 usuario = APIRouter()
@@ -85,11 +90,39 @@ async def login_usuario(
 
 
 # --------------------------------------------------------
+# Modo responsável: o adulto digita a senha da conta de novo e recebe
+# um token curto (30 min) que libera o painel. O token da criança não serve.
+@usuario.post("/modo-responsavel")
+async def entrar_modo_responsavel(
+    dados: ModoResponsavelSchema,
+    usuario_logado: UsuarioModels = Depends(get_usuario_logado)
+):
+    if tentativas_excedidas(usuario_logado.id):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Muitas tentativas. Aguarde alguns minutos e tente de novo."
+        )
+
+    if not verificar_senha(dados.senha, usuario_logado.senha):
+        registrar_falha(usuario_logado.id)
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Senha incorreta."
+        )
+
+    limpar_falhas(usuario_logado.id)
+    return {
+        "token_responsavel": criar_token(usuario_logado.id, horas=0.5, escopo=ESCOPO_RESPONSAVEL),
+        "expira_em_minutos": 30
+    }
+
+
+# --------------------------------------------------------
 # Listar usuários: agora devolve SÓ o usuário logado, sem senha.
 # (o painel continua funcionando sem mudar nada)
 @usuario.get("/listar")
 async def listar_usuarios(
-    usuario_logado: UsuarioModels = Depends(get_usuario_logado)
+    usuario_logado: UsuarioModels = Depends(get_responsavel_logado)
 ):
     return [dados_publicos(usuario_logado)]
 
@@ -99,7 +132,7 @@ async def listar_usuarios(
 @usuario.get("/{id}")
 async def buscar_usuario(
     id: int,
-    usuario_logado: UsuarioModels = Depends(get_usuario_logado)
+    usuario_logado: UsuarioModels = Depends(get_responsavel_logado)
 ):
     if id != usuario_logado.id:
         raise HTTPException(
@@ -116,7 +149,7 @@ async def atualizar_usuario(
     id: int,
     dados: UsuarioSchema,
     db: Session = Depends(get_db),
-    usuario_logado: UsuarioModels = Depends(get_usuario_logado)
+    usuario_logado: UsuarioModels = Depends(get_responsavel_logado)
 ):
     if id != usuario_logado.id:
         raise HTTPException(
@@ -153,7 +186,7 @@ async def atualizar_usuario(
 async def deletar_usuario(
     id: int,
     db: Session = Depends(get_db),
-    usuario_logado: UsuarioModels = Depends(get_usuario_logado)
+    usuario_logado: UsuarioModels = Depends(get_responsavel_logado)
 ):
     if id != usuario_logado.id:
         raise HTTPException(

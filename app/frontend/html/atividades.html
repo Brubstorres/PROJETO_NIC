@@ -52,18 +52,27 @@
     <!-- BARRA DE ABAS (Atividades / Vídeos / Meu Perfil) -->
     <nav class="barra-abas">
         <div class="container container-abas">
+            
             <button class="btn-aba ativa" data-aba="aba-atividades">
                 <i data-lucide="layout-grid" aria-hidden="true"></i>
                 Atividades
             </button>
+
             <button class="btn-aba" data-aba="aba-videos">
                 <i data-lucide="sparkles" aria-hidden="true"></i>
                 Vídeos
             </button>
+
             <button class="btn-aba" data-aba="aba-perfil">
                 <i data-lucide="user-round" aria-hidden="true"></i>
                 Meu Perfil
             </button>
+
+            <button class="btn-aba" data-aba="aba-recompensas">
+                <i data-lucide="gift" aria-hidden="true"></i>
+                Minhas Recompensas
+            </button>
+
         </div>
     </nav>
 
@@ -259,6 +268,27 @@
                 </div>
             </div>
 
+        </div>
+    </section>
+
+    <!-- ============================================================
+         ABA: MINHAS RECOMPENSAS (somente leitura: o responsável cadastra e entrega)
+         ============================================================ -->
+    <section class="conteudo-aba" id="aba-recompensas" style="display: none;">
+        <div class="container">
+            <h2 class="titulo-aba">Minhas Recompensas</h2>
+            <p class="subtitulo-aba">
+                Veja os prêmios que você pode ganhar
+                <i data-lucide="gift" aria-hidden="true"></i>
+            </p>
+
+            <p class="recompensas-pontos">
+                Você tem <strong id="recompensas-pontos">0</strong> pontos
+            </p>
+
+            <div id="lista-recompensas-crianca" class="grade-recompensas">
+                <p class="recompensas-vazio">Carregando suas recompensas...</p>
+            </div>
         </div>
     </section>
 

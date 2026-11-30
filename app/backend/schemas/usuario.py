@@ -22,3 +22,7 @@ class UsuarioSchema(BaseModel):
 class LoginSchema(BaseModel):
     email: str
     senha: str
+
+# Senha digitada de novo para entrar no modo responsável
+class ModoResponsavelSchema(BaseModel):
+    senha: str

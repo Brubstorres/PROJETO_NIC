@@ -624,3 +624,92 @@ body.modo-conforto .icone-secao-resp {
     }
 }
 
+/* ==========================================================================
+   PORTÃO DE SENHA DO RESPONSÁVEL
+   ========================================================================== */
+.portao-senha {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(29, 53, 87, 0.92);
+}
+
+.portao-caixa {
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    padding: 2rem 1.6rem;
+    background: #ffffff;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.portao-caixa h2 {
+    margin: 0;
+    color: #1d3557;
+}
+
+.portao-caixa p {
+    margin: 0;
+    color: #475569;
+}
+
+.portao-icone {
+    align-self: center;
+    display: inline-flex;
+    padding: 0.8rem;
+    border-radius: 50%;
+    background: #e0edff;
+    color: #2563eb;
+}
+
+.portao-label {
+    text-align: left;
+    font-weight: 600;
+    color: #334155;
+}
+
+.portao-voltar {
+    font-size: 0.9rem;
+    color: #2b4c7e;
+}
+
+/* Enquanto bloqueado, a página de trás não rola */
+body.painel-bloqueado {
+    overflow: hidden;
+}
+
+
+/* ==========================================================================
+   TELA DE REINÍCIO (usa a mesma caixa do portão de senha)
+   ========================================================================== */
+.modal-secao {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.modal-crianca {
+    font-weight: 700;
+    color: #1d3557;
+}
+
+.modal-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+}
+
+.portao-icone.icone-sucesso {
+    background: #dcfce7;
+    color: #0d9488;
+}

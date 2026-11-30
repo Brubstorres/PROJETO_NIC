@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import inspect, text
 from app.backend.database import engine, Base
 
 # Models
@@ -18,13 +19,32 @@ from app.backend.routes.questionario import questionario
 from app.backend.routes.progresso import progresso
 from app.backend.routes.recompensa import recompensa
 from app.backend.routes.usuario import usuario
-from app.backend.auth import get_usuario_logado
+from app.backend.auth import get_responsavel_logado
 
-# Todas as rotas abaixo exigem login (a de usuário cuida disso sozinha)
-protegido = [Depends(get_usuario_logado)]
+# Estas rotas só abrem com a senha do modo responsável.
+# (usuário e criança cuidam disso rota por rota)
+protegido = [Depends(get_responsavel_logado)]
 
 # Cria as tabelas do banco de dados automaticamente
 Base.metadata.create_all(bind=engine)
+
+
+# O create_all NÃO altera tabelas que já existem. Por isso, se o nic.db antigo
+# ainda não tem as colunas novas de recompensas, elas são adicionadas aqui.
+def adicionar_colunas_que_faltam():
+    colunas_atuais = {c["name"] for c in inspect(engine).get_columns("recompensas")}
+    colunas_novas = {
+        "descricao": "TEXT",
+        "status": "VARCHAR DEFAULT 'disponivel'",
+        "entregue_em": "DATETIME",
+    }
+    with engine.begin() as conexao:
+        for nome, tipo in colunas_novas.items():
+            if nome not in colunas_atuais:
+                conexao.execute(text(f"ALTER TABLE recompensas ADD COLUMN {nome} {tipo}"))
+
+
+adicionar_colunas_que_faltam()
 
 app = FastAPI()
 

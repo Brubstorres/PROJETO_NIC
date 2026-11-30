@@ -110,7 +110,7 @@ body.modo-conforto .cabecalho-crianca::after {
 
 .container-abas {
     display: flex;
-    gap: 0;
+    gap: 0.9rem;
 }
 
 .btn-aba {
@@ -943,4 +943,84 @@ body.modo-conforto .btn-opcao {
     flex-wrap: wrap;
     gap: 0.6rem;
     margin-bottom: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   ABA: MINHAS RECOMPENSAS (somente leitura)
+   -------------------------------------------------------------------------- */
+.recompensas-pontos {
+    display: inline-block;
+    margin-bottom: 1.2rem;
+    padding: 0.6rem 1.1rem;
+    background: var(--cor-amarelo-claro);
+    border: 2px solid var(--cor-amarelo);
+    border-radius: 14px;
+    color: var(--cor-texto);
+    font-size: 1.05rem;
+}
+
+.grade-recompensas {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.card-recompensa {
+    background: var(--cor-card);
+    border: 2px solid var(--cor-borda);
+    border-left: 8px solid var(--cor-azul);
+    border-radius: 16px;
+    padding: 1.2rem 1.2rem;
+    box-shadow: 0 4px 14px rgba(57, 89, 130, 0.07);
+}
+
+.card-recompensa h3 {
+    margin: 0 0 0.4rem;
+    color: var(--cor-texto);
+}
+
+.recompensa-descricao {
+    margin: 0 0 0.6rem;
+    color: var(--cor-texto-suave);
+}
+
+.recompensa-pontos-exigidos {
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    background: var(--cor-azul-claro);
+    border-radius: 999px;
+    font-weight: 700;
+    color: var(--cor-primaria-hover);
+}
+
+.recompensa-situacao {
+    margin: 0.7rem 0 0;
+    font-weight: 700;
+    color: var(--cor-texto);
+}
+
+/* Conquistada: destaque amarelo */
+.card-recompensa.recompensa-conquistada {
+    background: var(--cor-amarelo-claro);
+    border-color: var(--cor-amarelo);
+    border-left-color: var(--cor-amarelo);
+}
+
+/* Entregue: verde calmo */
+.card-recompensa.recompensa-entregue {
+    background: var(--cor-verde-claro);
+    border-color: var(--cor-verde);
+    border-left-color: var(--cor-verde);
+}
+
+.recompensas-vazio {
+    color: var(--cor-texto-suave);
+}
+
+@media (min-width: 768px) {
+    .grade-recompensas {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.2rem;
+    }
 }

@@ -20,7 +20,7 @@ const estadoPainel = {
 // UTILITÁRIOS DE REDE E INTERFACE
 // --------------------------------------------------------------------------
 async function apiRequest(caminho, opcoes = {}) {
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("tokenResp");
     const config = {
         ...opcoes,
         headers: {
@@ -32,12 +32,11 @@ async function apiRequest(caminho, opcoes = {}) {
 
     const resposta = await fetch(`${API_BASE}${caminho}`, config);
 
-    // Login vencido ou ausente: volta para a tela de login
-    if (resposta.status === 401) {
-        localStorage.removeItem("token");
-        localStorage.removeItem("usuarioLogado");
-        window.location.href = "login.html";
-        throw new Error("Sessão expirada. Faça login novamente.");
+    // Modo responsável vencido ou ausente: pede a senha de novo
+    if (resposta.status === 401 || resposta.status === 403) {
+        sessionStorage.removeItem("tokenResp");
+        mostrarPortaoSenha("Por segurança, digite a senha do responsável novamente.");
+        throw new Error("Modo responsável bloqueado.");
     }
 
     const texto = await resposta.text();
@@ -157,7 +156,9 @@ async function carregarTodosOsDados() {
 
         mostrarStatusApi(true);
         atualizarInterfaceCompleta();
-    } catch (erro) {
+    } catch (erro){
+    // Painel bloqueado: não é problema de conexão, a tela de senha já está aberta
+        if (!sessionStorage.getItem("tokenResp")) return;
         mostrarStatusApi(false, "Não foi possível conectar ao servidor backend (http://127.0.0.1:8000).");
         atualizarInterfaceCompleta();
     }
@@ -199,7 +200,7 @@ function atualizarSelects() {
     popularSelect("crianca-responsavel", estadoPainel.usuarios, "Selecione um responsável...", (u) => `${u.nome} (${u.email})`, respPadrao);
     popularSelect("progresso-crianca", estadoPainel.criancas, "Selecione uma criança...", (c) => `${c.nome} (${c.idade} anos)`);
     popularSelect("niveis-crianca", estadoPainel.criancas, "Selecione uma criança...", (c) => c.nome);
-    popularSelect("recompensa-crianca", estadoPainel.criancas, "Todas as crianças", (c) => c.nome);
+    popularSelect("recompensa-crianca", estadoPainel.criancas, "Selecione uma criança...", (c) => c.nome);
     popularSelect("educ-crianca", estadoPainel.criancas, "Selecione uma criança...", (c) => c.nome);
     popularSelect("conta-selecionar", estadoPainel.usuarios, "Selecione uma conta...", (u) => `${u.nome} (${u.email})`, respPadrao);
 }
@@ -495,6 +496,84 @@ function renderizarNiveis(estado) {
 document.getElementById("niveis-crianca")?.addEventListener("change", carregarNiveisDaCrianca);
 
 // --------------------------------------------------------------------------
+// REINICIAR PONTOS/ATIVIDADES OU NÍVEIS (tela própria, sem janelinha do navegador)
+// --------------------------------------------------------------------------
+function abrirModalReinicio() {
+    document.getElementById("modal-reinicio").style.display = "flex";
+}
+
+function fecharModalReinicio() {
+    document.getElementById("modal-reinicio").style.display = "none";
+}
+
+function reiniciarDaCrianca(acao, titulo, textoConfirmacao, textoSucesso) {
+    const select = document.getElementById("niveis-crianca");
+    const criancaId = select?.value;
+    if (!criancaId) {
+        exibirMensagem("Escolha uma criança primeiro.", "erro");
+        return;
+    }
+
+    const nomeCrianca = select.options[select.selectedIndex].text;
+    const botaoConfirmar = document.getElementById("reinicio-confirmar");
+
+    // Mostra a pergunta
+    document.getElementById("reinicio-titulo").textContent = titulo;
+    document.getElementById("reinicio-texto").textContent = textoConfirmacao;
+    document.getElementById("reinicio-crianca").textContent = "Criança: " + nomeCrianca;
+    document.getElementById("reinicio-pergunta").style.display = "flex";
+    document.getElementById("reinicio-sucesso").style.display = "none";
+    botaoConfirmar.disabled = false;
+    abrirModalReinicio();
+    botaoConfirmar.focus();
+
+    // O que acontece ao confirmar
+    botaoConfirmar.onclick = async () => {
+        botaoConfirmar.disabled = true;
+        try {
+            const novoEstado = await apiRequest(`/crianca/${criancaId}/${acao}`, { method: "POST" });
+            renderizarNiveis(novoEstado);
+
+            // Troca a pergunta pela tela de "Reiniciado!"
+            document.getElementById("reinicio-sucesso-texto").textContent = textoSucesso;
+            document.getElementById("reinicio-pergunta").style.display = "none";
+            document.getElementById("reinicio-sucesso").style.display = "flex";
+            document.getElementById("reinicio-ok").focus();
+
+            await carregarTodosOsDados();
+        } catch (erro) {
+            fecharModalReinicio();
+            exibirMensagem(erro.message, "erro");
+        }
+    };
+}
+
+document.getElementById("reinicio-cancelar")?.addEventListener("click", fecharModalReinicio);
+document.getElementById("reinicio-ok")?.addEventListener("click", fecharModalReinicio);
+
+// Tecla Esc fecha a tela
+document.addEventListener("keydown", (evento) => {
+    if (evento.key === "Escape") fecharModalReinicio();
+});
+
+document.getElementById("btn-reiniciar-atividades")?.addEventListener("click", () => {
+    reiniciarDaCrianca(
+        "reiniciar-atividades",
+        "Reiniciar pontos e atividades?",
+        "Os pontos e as atividades realizadas voltarão a zero. Os bloqueios e liberações de nível serão mantidos.",
+        "Os pontos e as atividades realizadas voltaram a zero."
+    );
+});
+
+document.getElementById("btn-reiniciar-niveis")?.addEventListener("click", () => {
+    reiniciarDaCrianca(
+        "reiniciar-niveis",
+        "Reiniciar os níveis?",
+        "Todos os níveis voltarão ao modo Automático (por pontos). Os pontos da criança serão mantidos.",
+        "Todos os níveis voltaram ao modo automático."
+    );
+});
+// --------------------------------------------------------------------------
 // 3. QUESTIONÁRIO SENSORIAL (/questionario)
 // --------------------------------------------------------------------------
 function renderizarQuestionarios() {
@@ -612,6 +691,8 @@ document.getElementById("form-questionario")?.addEventListener("submit", async (
 
 // --------------------------------------------------------------------------
 // 4. RECOMPENSAS (/recompensa)
+// Três situações: disponível (acumulando pontos), conquistada (pontos atingidos)
+// e entregue (o responsável confirmou a entrega).
 // --------------------------------------------------------------------------
 function renderizarRecompensas() {
     const container = document.getElementById("lista-recompensas");
@@ -623,16 +704,41 @@ function renderizarRecompensas() {
     }
 
     estadoPainel.recompensas.forEach((r) => {
+        const progresso = estadoPainel.progressos.find((p) => p.crianca_id === r.crianca_id);
+        const pontosAtuais = progresso ? (progresso.totalPontos || 0) : 0;
+
+        let badgeSituacao = "";
+        let botaoEntrega = "";
+        if (r.status === "entregue") {
+            badgeSituacao = '<span class="badge-info badge-verde">Entregue</span>';
+        } else if (r.status === "conquistada") {
+            badgeSituacao = '<span class="badge-info badge-ambar">Conquistada — aguardando entrega</span>';
+            botaoEntrega = `
+                <button type="button" class="btn-acao-mini" data-entregar-recompensa="${r.id}">
+                    <i data-lucide="gift" aria-hidden="true"></i> Confirmar entrega
+                </button>`;
+        } else {
+            const faltam = Math.max(r.pontos - pontosAtuais, 0);
+            badgeSituacao = `<span class="badge-info">Disponível — faltam ${faltam} pts</span>`;
+        }
+
+        const descricao = r.descricao
+            ? `<p style="margin: 0.4rem 0 0;">${escaparHtml(r.descricao)}</p>`
+            : "";
+
         const card = criarElemento("div", "item-registro", `
             <div class="item-registro-topo">
                 <div>
                     <h3>${escaparHtml(r.nome)}</h3>
+                    ${descricao}
                     <div class="badges-lista" style="margin-top: 0.35rem;">
-                        <span class="badge-info badge-ambar">${r.pontos} pts</span>
-                        ${r.crianca_id ? `<span class="badge-info">${escaparHtml(nomeCriancaPorId(r.crianca_id))}</span>` : '<span class="badge-info badge-verde">Geral</span>'}
+                        <span class="badge-info">${r.pontos} pts</span>
+                        <span class="badge-info">${escaparHtml(nomeCriancaPorId(r.crianca_id))}</span>
+                        ${badgeSituacao}
                     </div>
                 </div>
                 <div class="acoes-item">
+                    ${botaoEntrega}
                     <button type="button" class="btn-acao-mini" data-editar-recompensa="${r.id}">
                         <i data-lucide="pencil" aria-hidden="true"></i> Editar
                     </button>
@@ -645,12 +751,27 @@ function renderizarRecompensas() {
         container.appendChild(card);
     });
 
+    container.querySelectorAll("[data-entregar-recompensa]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            try {
+                await apiRequest(`/recompensa/${btn.dataset.entregarRecompensa}/entregar`, { method: "POST" });
+                exibirMensagem("Entrega confirmada!", "sucesso");
+                await carregarTodosOsDados();
+            } catch (erro) {
+                btn.disabled = false;
+                exibirMensagem(erro.message, "erro");
+            }
+        });
+    });
+
     container.querySelectorAll("[data-editar-recompensa]").forEach((btn) => {
         btn.addEventListener("click", () => {
             const r = estadoPainel.recompensas.find((item) => item.id === Number(btn.dataset.editarRecompensa));
             if (!r) return;
             document.getElementById("recompensa-id-edit").value = r.id;
             document.getElementById("recompensa-nome").value = r.nome;
+            document.getElementById("recompensa-descricao").value = r.descricao || "";
             document.getElementById("recompensa-pontos").value = r.pontos;
             document.getElementById("recompensa-crianca").value = r.crianca_id || "";
             document.getElementById("titulo-form-recompensa").textContent = "Editando Recompensa";
@@ -686,8 +807,9 @@ document.getElementById("form-recompensa")?.addEventListener("submit", async (e)
     const criancaId = document.getElementById("recompensa-crianca").value;
     const payload = {
         nome: document.getElementById("recompensa-nome").value.trim(),
+        descricao: valorOuNull(document.getElementById("recompensa-descricao").value),
         pontos: Number(document.getElementById("recompensa-pontos").value),
-        crianca_id: criancaId ? Number(criancaId) : null
+        crianca_id: Number(criancaId)
     };
 
     try {
@@ -886,8 +1008,97 @@ document.getElementById("btn-atualizar-tudo")?.addEventListener("click", carrega
 document.getElementById("btn-sair-resp")?.addEventListener("click", () => {
     localStorage.removeItem("usuarioLogado");
     localStorage.removeItem("token");
+    sessionStorage.removeItem("tokenResp");
     window.location.href = "login.html";
 });
 
-carregarTodosOsDados();
+// --------------------------------------------------------------------------
+// PORTÃO DE SENHA (modo responsável)
+// --------------------------------------------------------------------------
+function mostrarPortaoSenha(mensagem = "") {
+    const portao = document.getElementById("portao-senha");
+    if (!portao) return;
+    document.body.classList.add("painel-bloqueado");
+    portao.style.display = "flex";
+    const aviso = document.getElementById("portao-mensagem");
+    aviso.textContent = mensagem;
+    aviso.style.display = mensagem ? "block" : "none";
+    const campo = document.getElementById("portao-senha-campo");
+    campo.value = "";
+    campo.focus();
+}
 
+function esconderPortaoSenha() {
+    document.body.classList.remove("painel-bloqueado");
+    document.getElementById("portao-senha").style.display = "none";
+}
+
+function bloquearPainel() {
+    sessionStorage.removeItem("tokenResp");
+}
+
+document.getElementById("form-portao-senha")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const botao = document.getElementById("portao-btn");
+    const campo = document.getElementById("portao-senha-campo");
+    const aviso = document.getElementById("portao-mensagem");
+    botao.disabled = true;
+
+    try {
+        const resposta = await fetch(`${API_BASE}/usuario/modo-responsavel`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${localStorage.getItem("token") || ""}`
+            },
+            body: JSON.stringify({ senha: campo.value })
+        });
+        const dados = await resposta.json().catch(() => ({}));
+
+        if (resposta.status === 401) {
+            // O login em si venceu: volta para a tela de login
+            localStorage.removeItem("token");
+            localStorage.removeItem("usuarioLogado");
+            window.location.href = "login.html";
+            return;
+        }
+        if (!resposta.ok) {
+            throw new Error(dados.detail || "Não foi possível entrar.");
+        }
+
+        sessionStorage.setItem("tokenResp", dados.token_responsavel);
+        esconderPortaoSenha();
+        await carregarTodosOsDados();
+    } catch (erro) {
+        const falhaRede = /fetch|Failed|Network/i.test(erro.message);
+        aviso.textContent = falhaRede
+            ? "Não foi possível conectar ao servidor. Verifique se o backend está ligado."
+            : erro.message;
+        aviso.style.display = "block";
+        campo.value = "";
+        campo.focus();
+    } finally {
+        botao.disabled = false;
+    }
+});
+
+// Ao sair do painel (Perfis / Área da Criança) o modo responsável é trancado
+document.querySelectorAll("a.btn-topo-resp").forEach((link) => {
+    link.addEventListener("click", bloquearPainel);
+});
+
+// Botão "Voltar" do navegador não pode reabrir o painel sem senha
+window.addEventListener("pageshow", (evento) => {
+    if (evento.persisted && !sessionStorage.getItem("tokenResp")) {
+        window.location.reload();
+    }
+});
+
+// Início da página
+if (!localStorage.getItem("token")) {
+    window.location.href = "login.html";
+} else if (sessionStorage.getItem("tokenResp")) {
+    carregarTodosOsDados();
+} else {
+    mostrarPortaoSenha();
+}

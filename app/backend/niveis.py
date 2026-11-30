@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 
 from app.backend.models.progresso import ProgressoModels
 from app.backend.models.nivel_crianca import NivelCriancaModels
+from app.backend.models.recompensa import RecompensaModels
 
 # Regras dos níveis (o servidor é quem decide, não o navegador)
 NIVEIS = [
@@ -31,6 +32,24 @@ def obter_ou_criar_progresso(db: Session, crianca_id: int) -> ProgressoModels:
         db.commit()
         db.refresh(progresso)
     return progresso
+
+
+def atualizar_conquistas(db: Session, crianca_id: int) -> None:
+    """Marca como "conquistada" toda recompensa disponível cujos pontos já foram atingidos.
+    Recompensa conquistada ou entregue nunca volta para "disponível" sozinha."""
+    progresso = obter_ou_criar_progresso(db, crianca_id)
+    pontos = progresso.totalPontos or 0
+
+    pendentes = db.query(RecompensaModels).filter(
+        RecompensaModels.crianca_id == crianca_id,
+        RecompensaModels.status == "disponivel",
+        RecompensaModels.pontos <= pontos
+    ).all()
+
+    for r in pendentes:
+        r.status = "conquistada"
+    if pendentes:
+        db.commit()
 
 
 def nivel_por_pontos(pontos: int) -> int:
